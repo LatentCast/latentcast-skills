@@ -36,6 +36,12 @@ SEARCH TOOLS, in order of preference
   3. The company's own site: team, about, leadership and press pages. Always worth reading
      regardless of what else you have.
 
+SEARCH SPEND
+  At most 12 index calls for this company, numResults 10 or fewer. Never request full page
+  text from the index: highlights at most, and read pages with your page reader. Use the
+  cheapest search type (Exa "instant") for yes/no checks such as whether a named person still
+  works there. On hitting the cap, write what you have and stop.
+
 TARGET COMPANY
   {{company}} · {{domain}} · {{country}} · {{industry}}
 

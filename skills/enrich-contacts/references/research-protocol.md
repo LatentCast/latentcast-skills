@@ -17,10 +17,14 @@ Run only the passes for the dimensions the campaign chose, from `research.dimens
 You are researching sales signals. Today is {{today}}.
 
 SEARCH TOOLS, in order of preference
-  1. An entity-typed research index (Exa). Lead with this.
-  2. A general web index as a FALLBACK, good for fetching and verifying a page you already
-     have a URL for. Not your primary way of finding events.
-  3. The company's own newsroom, blog and careers pages. Always worth reading.
+  1. Your built-in web search and page reader, plus the company's own newsroom, blog and
+     careers pages. Anything that made the news is found as well this way, at no search cost.
+  2. An entity-typed research index (Exa), only when step 1 finds nothing dated inside the
+     window. Usually that means a small company with little press.
+
+SEARCH SPEND
+  At most 6 Exa searches for this company, numResults 10 or fewer. Never request full page
+  text from Exa: highlights at most. Read pages with your page reader instead.
 
 TARGET COMPANY
   {{company}} · {{domain}} · {{country}} · {{industry}}

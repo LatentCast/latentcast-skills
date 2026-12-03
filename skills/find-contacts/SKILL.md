@@ -119,8 +119,8 @@ know which.
 
 ## Step 2: find people
 
-**One independent research task per company.** Each task sees the shared buyer block plus its own
-company, and nothing else. That isolation matters: a task that can see other companies' findings
+**One independent research task per company, for the companies routed to keep.** Each task sees
+the shared buyer block plus its own company, and nothing else. That isolation matters: a task that can see other companies' findings
 will attribute one person to the wrong employer, fluently, and nobody notices until a recipient
 replies.
 
@@ -218,6 +218,15 @@ Sourcing is one task per register, so a register listing 200 organisations is st
 Finding people is one task **per company**, roughly eight to twenty tool calls each. Fifty
 companies is fifty tasks. Print the estimate, wait for a yes, then run the three-company
 calibration batch before the rest.
+
+**Only for companies you keep.** Run step 2 after scoring and routing, never on the raw
+sourced pool. Finding people at companies that are later dropped is the largest avoidable
+search cost.
+
+**Keep each task lean:** at most 12 index calls per company, 10 results or fewer per search,
+highlights only and never full page text (read pages with your page reader), and the cheapest
+search type (Exa `instant`) for yes/no checks such as whether a named person still works
+there. Detail: [`references/providers.md`](references/providers.md#keeping-search-spend-down).
 
 ## Data protection
 

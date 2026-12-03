@@ -133,6 +133,12 @@ WHY WE ARE REACHING OUT
   ${seller.company || 'The seller'} sells ${seller.product_noun || ''}: ${seller.what_it_does || ''}.
   Typically to ${seller.who_you_sell_to || 'businesses'}.
 
+SEARCH SPEND
+  At most 12 index calls for this company, numResults 10 or fewer. Never request full page
+  text from the index: highlights at most, and read pages with your page reader. Use the
+  cheapest search type (Exa "instant") for yes/no checks such as whether a named person still
+  works there. On hitting the cap, write what you have and stop.
+
 ${peopleRules(unit)}
 
 WHAT COUNTS AS A SIGNAL

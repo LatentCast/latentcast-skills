@@ -43,6 +43,27 @@ One capability does the heavy lifting, and general web search does not have it:
 [Exa](https://exa.ai) provides this and is what this skill was built against. Others may work;
 the skill does not depend on any specific vendor.
 
+## Keeping search spend down
+
+Measured on a 460-company run, these rules cut search spend per company by about half with
+nothing lost from the output:
+
+- **Never request full page text from the index.** Highlights at most. Read the page with your
+  agent's own page reader, which costs nothing extra. One full-text run spent about three times
+  what the same work cost with highlights.
+- **Signals start with your built-in web search.** As the table above says, signals come back
+  about the same either way, so use the index only where that finds nothing dated.
+- **Use the cheapest search type for yes/no checks.** Is this person still there, is this
+  company a client of that one: these need a hit, not the best ranking. Exa's `instant` type
+  costs a little over half of `auto` or `fast`.
+- **Ask for 10 results or fewer.** Every result above 10 is billed extra.
+- **Give each task a cap**, around 12 index calls per company for people and 6 for signals, and
+  say what to do on hitting it: write what you have and stop.
+- **Research only what you will keep.** Score and route first. Finding people at companies you
+  then drop was the largest avoidable cost on that run.
+- **Log the cost of every call.** Exa returns `costDollars` on each response. A one-line log per
+  call is what makes a spike visible the same day rather than on the invoice.
+
 ## Connecting one
 
 **Preferred: an MCP server.** If your agent supports MCP, connect the provider's server. No key

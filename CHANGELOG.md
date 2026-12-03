@@ -5,6 +5,14 @@ Versioning per [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [0.2.0] — unreleased
 
+### Changed
+
+- **Search spend rules in `find-contacts` and `enrich-contacts`.** Signals now start with the
+  agent's built-in web search and use the entity-typed index only for gaps. Every index call is
+  capped (12 per company for people, 6 for signals), asks for 10 results or fewer, never requests
+  full page text, and uses the cheapest search type for yes/no checks. People are found only for
+  companies routed to keep. New section in both `providers.md` files: "Keeping search spend down".
+
 ### Fixed
 
 - **`validate_sources.py` no longer calls a working homepage truncated.** It flagged any link

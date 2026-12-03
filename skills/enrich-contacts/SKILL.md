@@ -118,6 +118,10 @@ by roughly 3x with no measurable loss in what comes back, measured on a 150-comp
   do the reasoning that a larger model would otherwise have to supply. Reserve the
   larger one for work where the judgement is not yet expressible as a rule.
 
+**Price the searches too.** Signals come from your built-in web search first, with the
+entity-typed index only for the gaps, and every index call follows the spend rules in
+[`references/providers.md`](references/providers.md#keeping-search-spend-down).
+
 Gate the expensive stages behind the cheap ones — see the waterfall below.
 
 **Waterfall the research, per person.** Cheapest source first, and stop the moment a

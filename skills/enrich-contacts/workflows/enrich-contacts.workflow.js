@@ -95,9 +95,14 @@ WHAT THE SELLER OFFERS
   ${seller.company || 'The seller'} sells ${seller.product_noun || ''}: ${seller.what_it_does || ''}.
 
 SEARCH TOOLS, in order
-  1. An entity-typed research index (Exa). Lead with this.
-  2. A general web index as a FALLBACK, good for fetching a page you already have a URL for.
-  3. The company's own newsroom, blog and careers pages.
+  1. Your built-in web search and page reader, plus the company's own newsroom, blog and
+     careers pages. Anything that made the news is found as well this way, at no search cost.
+  2. An entity-typed research index (Exa), only when step 1 finds nothing dated inside the
+     window. Usually that means a small company with little press.
+
+SEARCH SPEND
+  At most 6 Exa searches for this company, numResults 10 or fewer. Never request full page
+  text from Exa: highlights at most. Read pages with your page reader instead.
 
 WHAT COUNTS
   Events at this company in the last ${window} months, counting back from ${today}.
