@@ -23,6 +23,14 @@ Versioning per [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **New skill: `personalized-video-campaign`.** Runs a campaign through the LatentCast API: adds
+  the recipients, makes a batch with exactly those, starts it, shows the narratives at the review
+  gate, and reports each person's viewing page, preview images and message texts. Its script,
+  `scripts/campaign.py`, is standard library only, reads the key from `LATENTCAST_API_KEY`, and
+  refuses to add recipients, start a batch or approve narratives without its switch, because none
+  of the three can be taken back. Written from eight cold runs in which assistants were given only
+  the API documentation: they found the route, and started batches without asking.
+
 - **One message per canvas cell, chosen before the platform sees it.** The per-recipient prompt
   now receives its research grouped by the cell each row can feed (J, K, L, M), picks the single
   fact that best connects to the offer for each, and writes it in twenty words or fewer; the rest

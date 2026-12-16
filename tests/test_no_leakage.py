@@ -263,7 +263,17 @@ def test_examples_parse():
 
 # --- skill discovery ------------------------------------------------------
 
-@pytest.mark.parametrize("skill", SKILLS)
+# Every skill in the repository. SKILLS above is only the three that share the outreach profile
+# and the pipeline contract.
+ALL_SKILLS = SKILLS + ["personalized-video-campaign"]
+
+
+def test_every_skill_directory_is_checked():
+    on_disk = sorted(p.name for p in (REPO / "skills").iterdir() if p.is_dir())
+    assert on_disk == sorted(ALL_SKILLS), "a skill directory is missing from ALL_SKILLS"
+
+
+@pytest.mark.parametrize("skill", ALL_SKILLS)
 def test_skill_frontmatter(skill):
     """The CLI needs name and description. Keep it to those two for portability."""
     text = (REPO / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
@@ -272,6 +282,37 @@ def test_skill_frontmatter(skill):
     assert re.search(rf"^name:\s*{re.escape(skill)}\s*$", front, re.M), \
         f"{skill}: frontmatter name must match the directory"
     assert re.search(r"^description:", front, re.M), f"{skill}: frontmatter needs a description"
+    keys = set(re.findall(r"^([a-zA-Z_-]+):", front, re.M))
+    assert keys == {"name", "description"}, \
+        f"{skill}: frontmatter holds more than name and description"
+
+
+@pytest.mark.parametrize("skill", ALL_SKILLS)
+def test_skill_links_resolve(skill):
+    """A reference the main file points at must ship inside the skill directory."""
+    root = REPO / "skills" / skill
+    text = (root / "SKILL.md").read_text(encoding="utf-8")
+    missing = [target for target in re.findall(r"\]\(((?:references|scripts|assets)/[^)#]+)", text)
+               if not (root / target).exists()]
+    assert not missing, f"{skill}: SKILL.md links to files that are not there: {missing}"
+
+
+# --- the campaign skill names no real system ------------------------------
+
+def test_campaign_skill_examples_are_fictional():
+    """Its examples go to a live API in someone's name: only reserved domains, and only the
+    public address of the API."""
+    root = REPO / "skills" / "personalized-video-campaign"
+    bad = []
+    for path in [p for p in root.rglob("*") if p.suffix in {".md", ".json", ".py"}]:
+        text = path.read_text(encoding="utf-8")
+        for address in re.findall(r"[\w.+-]+@([\w-]+(?:\.[\w-]+)+)", text):
+            if not address.endswith(".example"):
+                bad.append(f"{path.relative_to(REPO)}: e-mail domain {address}")
+        for host in re.findall(r"https?://([^\s/\"'>)`]+)", text):
+            if host.rstrip(".,") not in {"api.latentcast.com", "www.latentcast.com"}:
+                bad.append(f"{path.relative_to(REPO)}: host {host}")
+    assert not bad, "the campaign skill names something real:\n  " + "\n  ".join(bad)
 
 
 @pytest.mark.parametrize("workflow", [

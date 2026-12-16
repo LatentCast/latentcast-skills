@@ -1,0 +1,32 @@
+[
+  {
+    "recipientId": "crm-10482",
+    "fullName": "Avery Lindholm",
+    "email": "avery.lindholm@harbourfreight.example",
+    "company": "Harbour Freight Systems",
+    "personal_name_spoken_scenes_1_3": "Avery",
+    "company_name_spoken_scenes_1_3": "Harbour Freight",
+    "triggering_event": "Harbour Freight announced a second distribution hub last week.",
+    "relationship_context": "We spoke at the logistics forum in March.",
+    "welcome_message": "Avery, a short follow-up after the forum.",
+    "cta_message": "Book 30 minutes",
+    "repEmail": "dana.whitfield@northwind.example",
+    "repFirstName": "Dana",
+    "repLastName": "Whitfield"
+  },
+  {
+    "recipientId": "crm-10517",
+    "fullName": "Noor Castellan",
+    "email": "noor.castellan@brightwater.example",
+    "company": "Brightwater Utilities",
+    "personal_name_spoken_scenes_1_3": "Noor",
+    "company_name_spoken_scenes_1_3": "Brightwater",
+    "triggering_event": "Brightwater published its plan to replace its billing platform this year.",
+    "relationship_context": "Your colleague in operations introduced us in November.",
+    "welcome_message": "Noor, a short note after the introduction.",
+    "cta_message": "Book 30 minutes",
+    "repEmail": "dana.whitfield@northwind.example",
+    "repFirstName": "Dana",
+    "repLastName": "Whitfield"
+  }
+]
