@@ -1,6 +1,6 @@
 # The video register
 
-What to write in the narrative cells. The format itself is in [canvas-v6.md](canvas-v6.md).
+What to write in the narrative cells. The format itself is in [canvas-v7.md](canvas-v7.md).
 
 ## Two surfaces, not one
 

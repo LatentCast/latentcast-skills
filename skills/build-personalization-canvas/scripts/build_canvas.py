@@ -1,11 +1,12 @@
-"""Build a LatentCast Personalization Canvas (Template v6) from register-ready rows.
+"""Build a LatentCast Personalization Canvas (Template v7) from register-ready rows.
 
 Input : a JSON file holding a list of row dicts, one per recipient, keyed in snake_case.
         A dict with a top-level "rows" key is also accepted.
 Output: an .xlsx with a single "Personalization Canvas" sheet, built from scratch. No
         template file, no network, no config. Stdlib plus openpyxl.
 
-Written against Template v6 (2026-07-27, with the 2026-08-04 wiring correction). The column
+Written against Template v7 (2026-11-11). It keeps the layout of v6 and renames the Rep
+columns to Presenter; the platform still reads the old names. The column
 set, headers, toggle vocabularies and required fields below all come from that template's own
 "Field Definitions" and "Read Me" sheets.
 
@@ -14,7 +15,7 @@ Two things the platform cares about, both easy to get wrong:
   * Columns are matched by HEADER TEXT, not by position. Do not rename a header.
   * Identity columns A-G are REQUIRED and have no toggle. That includes Email.
 
-And the letter trap: in v6, S is Closing Scene Image and T is VO Language. Welcome is V and
+And the letter trap: since v6, S is Closing Scene Image and T is VO Language. Welcome is V and
 CTA is W. Older templates put Welcome at S and CTA at T, so following them writes narrative
 copy into an image column and raises no error at all.
 
@@ -36,7 +37,7 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import column_index_from_string, get_column_letter
 
 __version__ = "1.0.0"
-CANVAS_TEMPLATE_VERSION = "v6"
+CANVAS_TEMPLATE_VERSION = "v7"
 
 # (column index 1-based, letter, header text, snake_case row key, default)
 # The letter lives here, next to the data, so it cannot drift out of sync with a doc.
@@ -64,9 +65,9 @@ COLUMNS = [
     (21, "U", "Subtitles",                               "subtitles",            ""),
     (22, "V", "Welcome Message",                         "welcome_message",      ""),
     (23, "W", "CTA Message",                             "cta_message",          ""),
-    (24, "X", "Rep Email",                               "rep_email",            ""),
-    (25, "Y", "Rep First Name",                          "rep_first_name",       ""),
-    (26, "Z", "Rep Last Name",                           "rep_last_name",        ""),
+    (24, "X", "Presenter Email",                          "rep_email",            ""),
+    (25, "Y", "Presenter First Name",                     "rep_first_name",       ""),
+    (26, "Z", "Presenter Last Name",                      "rep_last_name",        ""),
 ]
 
 KEYS = {key for _c, _l, _h, key, _d in COLUMNS}
@@ -85,11 +86,9 @@ GROUPS = [
     (8, 11,  "Scene 1 — Personal Introduction  (Personal Name & Company also feed Scene 3 Outro)"),
     (12, 13, "Scene 2 — Context"),
     (14, 15, "Look & Feel — Digital Proxy"),
-    (16, 19, "Look & Feel — Relevant Imagery"),
-    (20, 20, "Language"),
-    (21, 21, "Viewing Page · Video Player Default Config"),
-    (22, 23, "Viewing Page · Narrative"),
-    (24, 26, "Rep Data"),
+    (16, 20, "Look & Feel — Relevant Imagery"),
+    (21, 23, "Viewing Page · Video Player Default Config"),
+    (24, 26, "Presenter Data"),
 ]
 
 # Row 3, columns 8..26. The template ships every dimension ON; turning one OFF is a campaign
@@ -217,15 +216,15 @@ def validate(rows, toggles, allow_blank_rep=False, allow_incomplete=False):
                 message + "\nPass --allow-incomplete to build anyway for a structural preview.")
 
     # A blank rep renders a video with no sender. Invisible in the xlsx, expensive downstream.
-    # Rep Email is also the casting key the cast is bootstrapped from.
+    # Presenter Email is also the casting key the cast is bootstrapped from.
     if not allow_blank_rep:
         blank = [4 + i for i, row in enumerate(rows)
                  if not any(str(row.get(k) or "").strip() for k in REP_KEYS)]
         if blank:
             raise CanvasValidationError(
                 "no rep on rows " + ", ".join(map(str, blank))
-                + ". Columns X, Y and Z are who is on camera, and Rep Email is the casting key. "
-                  "A blank rep renders a video with no sender. Pass --allow-blank-rep for a "
+                + ". Columns X, Y and Z are who is on camera, and Presenter Email is the casting "
+                  "key. A blank rep renders a video with no sender. Pass --allow-blank-rep for a "
                   "structural preview.")
 
     # Viewing-page copy is page furniture beside the player, not the message. "Short"
@@ -448,7 +447,7 @@ def parse_toggle_arg(text):
 def main(argv=None):
     ap = argparse.ArgumentParser(
         prog="build_canvas.py",
-        description="Build a LatentCast Personalization Canvas (Template v6) from rows.json.")
+        description="Build a LatentCast Personalization Canvas (Template v7) from rows.json.")
     ap.add_argument("rows", help="path to rows.json")
     ap.add_argument("out", help="path to write the .xlsx")
     ap.add_argument("--toggles", default="",

@@ -1,7 +1,7 @@
 ---
 name: build-personalization-canvas
 description: >-
-  Turn a list of researched contacts into a LatentCast Personalization Canvas (Template v6),
+  Turn a list of researched contacts into a LatentCast Personalization Canvas (Template v7),
   the 26-column xlsx that drives personalized video generation. One pass per recipient rewrites
   research signals into the video register: tight scene cells written to be heard, and short
   viewing-page copy, neither of them email prose. A builder script then assembles the workbook.
@@ -79,12 +79,12 @@ platform does not accept a blank one. Since `find-contacts` deliberately produce
 addresses, there is a join step before you build: fill column C from your CRM, or resolve the
 addresses with a verified-email provider.
 
-> **Identify every column by its key, never by a bare letter.** In v6, `S` is Closing Scene Image
+> **Identify every column by its key, never by a bare letter.** Since v6, `S` is Closing Scene Image
 > and `T` is VO Language. Welcome is `V` and CTA is `W`. Older notes place Welcome at `S` and CTA
 > at `T`. Follow those and you write narrative copy into an image URL column. Nothing errors, the
 > file opens fine, and you find out when the videos render.
 
-Full column map: [`references/canvas-v6.md`](references/canvas-v6.md).
+Full column map: [`references/canvas-v7.md`](references/canvas-v7.md).
 
 ## Input
 
@@ -325,7 +325,7 @@ python3 scripts/build_canvas.py rows.json canvas.xlsx \
 What it will not touch:
 
 - **Identity, A to G.** Required and not toggleable.
-- **The rep block, X to Z.** Rep Email is the casting key the platform bootstraps the cast from.
+- **The presenter block, X to Z.** Presenter Email is the casting key the platform bootstraps the cast from.
 - **Anything set to `Deduct from Context`.** Those cells are blank *because the platform fills
   them*. They are not missing data and removing them would remove the instruction.
 - **A column that is OFF but has values in it.** That combination is a contradiction the caller

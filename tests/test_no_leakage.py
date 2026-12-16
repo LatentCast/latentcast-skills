@@ -152,10 +152,10 @@ V5_LETTERS = {
 
 
 def test_no_v5_column_letters():
-    """In v6, S is Closing Scene Image and T is VO Language. Welcome is V, CTA is W."""
+    """Since v6, S is Closing Scene Image and T is VO Language. Welcome is V, CTA is W."""
     hits = scan(V5_LETTERS)
     assert not hits, (
-        "v5 column letters found. Welcome is V and CTA is W in template v6; S is Closing Scene "
+        "v5 column letters found. Welcome is V and CTA is W since template v6; S is Closing Scene "
         "Image and T is VO Language:\n" + "\n".join(
             f"  {p}:{n} {line}" for p, n, line, _ in hits))
 

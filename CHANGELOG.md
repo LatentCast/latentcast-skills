@@ -7,6 +7,12 @@ Versioning per [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **`build-personalization-canvas` builds Template v7.** v7 keeps the layout of v6 and renames the
+  three Rep columns to Presenter Email, Presenter First Name and Presenter Last Name, under the
+  band Presenter Data; the group bands follow the v7 workbook. The keys in `rows.json` are
+  unchanged (`rep_email` and so on), and the platform still reads sheets with the old names. The
+  reference file is now `references/canvas-v7.md`.
+
 - **Search spend rules in `find-contacts` and `enrich-contacts`.** Signals now start with the
   agent's built-in web search and use the entity-typed index only for gaps. Every index call is
   capped (12 per company for people, 6 for signals), asks for 10 results or fewer, never requests

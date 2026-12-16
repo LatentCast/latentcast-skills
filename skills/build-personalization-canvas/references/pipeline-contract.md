@@ -15,7 +15,7 @@ segment or company list
   (optional) ── perso_1..4, send-ready email copy
         │
         ▼   build-personalization-canvas
-  Canvas     ── Template v6 xlsx, ready to upload
+  Canvas     ── Template v7 xlsx, ready to upload
 ```
 
 **Review happens between stages, not inside them.** Sourcing is cheap and finding people is not;
@@ -165,7 +165,7 @@ mistake.
 
 ## Stage 3 — `build-personalization-canvas`
 
-Everything above, folded into Template v6. See that skill's `references/canvas-v6.md`.
+Everything above, folded into Template v7. See that skill's `references/canvas-v7.md`.
 
 ---
 
