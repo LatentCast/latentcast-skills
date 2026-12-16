@@ -172,9 +172,9 @@ the example, which is exactly what you want it to catch.
 ## About the Personalization Canvas
 
 The canvas is the LatentCast platform's input format: one `.xlsx`, 26 columns, one recipient per
-row, currently **Template v6**. These skills emit it exactly, and the format is documented in
+row, currently **Template v7**. These skills emit it exactly, and the format is documented in
 full in
-[`skills/build-personalization-canvas/references/canvas-v6.md`](skills/build-personalization-canvas/references/canvas-v6.md).
+[`skills/build-personalization-canvas/references/canvas-v7.md`](skills/build-personalization-canvas/references/canvas-v7.md).
 
 Being straight about it: this is a free, MIT-licensed tool that produces the input to a paid
 product. You need a LatentCast account to render video from a canvas. You do not need one to use
@@ -184,6 +184,7 @@ useful on their own regardless of what you do with the output.
 | This repo | Canvas template |
 |-----------|-----------------|
 | `0.1.x` | v6 |
+| `0.2.x` | v7 |
 
 `build_canvas.py` prints its version and the template version on every run, so a pasted success
 line identifies exactly what produced a file.

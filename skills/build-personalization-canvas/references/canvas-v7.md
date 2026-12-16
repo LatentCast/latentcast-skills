@@ -1,4 +1,4 @@
-# Personalization Canvas, Template v6
+# Personalization Canvas, Template v7
 
 The canvas is the LatentCast platform's input format: one sheet named `Personalization Canvas`,
 26 columns, one recipient per row. This file is the reference for the format. What to *write* in
@@ -6,9 +6,11 @@ the narrative cells is a separate question, covered in [video-register.md](video
 
 The format is fixed. The content is yours.
 
-Written against Template v6, dated 2026-07-27, including the 2026-08-04 wiring correction. That
-correction repaired dropdowns, conditional formatting and group headers that had been left
-pointing at pre-v6 column positions. It did not change the layout or the semantics.
+Written against Template v7, dated 2026-11-11. v7 keeps the layout of v6 and changes names only:
+the three *Rep* columns are now *Presenter Email*, *Presenter First Name* and *Presenter Last Name*,
+under the band *Presenter Data*. The platform still reads a sheet with the old names, so a canvas
+built for v6 keeps working. The keys in `rows.json` did not change: they are still `rep_email`,
+`rep_first_name` and `rep_last_name`.
 
 ---
 
@@ -19,7 +21,7 @@ less dangerous than renaming, but there is no reason to do either.
 
 **Identify columns by key, never by letter alone.**
 
-> **The letter trap.** In v6, `S` is Closing Scene Image and `T` is VO Language / Locale.
+> **The letter trap.** Since v6, `S` is Closing Scene Image and `T` is VO Language / Locale.
 > Welcome Message is `V` and CTA Message is `W`.
 >
 > Earlier templates place Welcome at `S` and CTA at `T`. Follow those and you write narrative
@@ -184,17 +186,17 @@ what is left. Where the viewing page renders the CTA as its own button, put no U
 the text at all - a trailing "here:" with nothing after it is what you get when the
 link was meant to be appended later and never was.
 
-### Rep Data (X to Z) — who is on camera
+### Presenter Data (X to Z) — who is on camera
 
 | Key | Col | Meaning |
 |-----|-----|---------|
-| `rep_email` | X | **The casting key.** The cast is bootstrapped from the distinct rep emails across the selected rows. |
-| `rep_first_name` | Y | Used to address the rep in invitation and consent emails |
+| `rep_email` | X | **The casting key.** The cast is bootstrapped from the distinct presenter emails across the selected rows. |
+| `rep_first_name` | Y | Used to address the presenter in invitation and consent emails |
 | `rep_last_name` | Z | As above |
 
-Normally one rep for a whole campaign.
+Normally one presenter for a whole campaign.
 
-> A row blank on all three rep fields renders a **video with no sender**. The builder treats this
+> A row blank on all three presenter fields renders a **video with no sender**. The builder treats this
 > as a hard failure. Pass `--allow-blank-rep` only for a structural preview.
 
 ---
@@ -228,8 +230,8 @@ generated from a list, use this.
 `build_canvas.py` prints its version and the template version on every successful run:
 
 ```
-wrote canvas.xlsx — 3 recipient rows (build_canvas 1.0.0, canvas template v6)
+wrote canvas.xlsx — 3 recipient rows (build_canvas 1.0.0, canvas template v7)
 ```
 
-This repo targets **Template v6**. If your workspace has moved to a later template, check the
+This repo targets **Template v7**. If your workspace has moved to a later template, check the
 compatibility table in the repo README before relying on the output.

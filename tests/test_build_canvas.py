@@ -281,7 +281,7 @@ def test_clean_run_exits_0_and_reports_versions(tmp_path):
                   relationship_context="Cold prospect, no prior contact")]
     result = run_cli(tmp_path, rows)
     assert result.returncode == 0, result.stderr
-    assert "canvas template v6" in result.stdout
+    assert "canvas template v7" in result.stdout
     assert result.stderr == ""
 
 
@@ -325,7 +325,8 @@ def test_omit_unused_never_drops_identity_or_rep(tmp_path):
     ws = wb["Personalization Canvas"]
     headers = [ws.cell(row=2, column=i).value for i in range(1, ws.max_column + 1)]
     for required in ("Recipient ID", "Full Name", "Email", "Title / Role", "Company",
-                     "Industry", "Country", "Rep Email", "Rep First Name", "Rep Last Name"):
+                     "Industry", "Country", "Presenter Email", "Presenter First Name",
+                         "Presenter Last Name"):
         assert required in headers, required
 
 
