@@ -241,7 +241,8 @@ def add_recipients(args) -> None:
         show({**report, "sent": False,
               "note": "Nothing was sent. A recipient that is added cannot be changed or removed "
                       "through the API, only in the app. Show the person how their columns were "
-                      "matched and what is left out; add --send after their yes."})
+                      "matched and what is left out, ask, and end your turn. --send comes in a "
+                      "later turn, after their answer."})
         return
     added = call("POST", f"/v1/canvases/{target['canvasId']}/rows", {"rows": rows})
     show({**report, "sent": True, "rows": added.get("rows", []),
@@ -301,7 +302,8 @@ def start(args) -> None:
                 "Videos are produced straight away, without a review of the narratives.")
         show({**facts, "started": False,
               "note": f"Nothing was started. Starting uses the organization's credits. {gate} "
-                      "Ask the person with these facts; add --yes after their yes."})
+                      "Ask the person with these facts and end your turn. --yes comes in a later "
+                      "turn, after their answer."})
         return
     show({**facts, "started": True, "answer": call("POST", f"/v1/batches/{args.batch_id}/run")})
 
@@ -317,8 +319,8 @@ def approve(args) -> None:
     if not args.yes:
         show({**facts, "approved": False,
               "note": "Nothing was approved. Approving releases production with the narratives as "
-                      "they read now, and uses credits. Show the narratives and ask; add --yes "
-                      "after the person's yes."})
+                      "they read now, and uses credits. Show the narratives, ask, and end your "
+                      "turn. --yes comes in a later turn, after the person's answer."})
         return
     show({**facts, "approved": True,
           "answer": call("POST", f"/v1/batches/{args.batch_id}/approve-narratives")})

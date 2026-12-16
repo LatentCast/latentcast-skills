@@ -51,7 +51,14 @@ refuses to do the three things that cannot be taken back unless you pass the swi
 | `approve … --yes` | Says what would be released | Releases production |
 
 **The switch is the person's yes, not yours.** Run the command without it, tell the person what
-it answered, and add the switch only after they said yes to that.
+it answered, **end your reply with the question, and stop.** The switch goes on in a later turn,
+after the person answered. Never run a command with its switch in the same turn in which you first
+showed what it would do.
+
+**The request itself is not the yes.** "Send videos to the people in this file" tells you what
+they want. It was said before they saw how their columns were matched, what is left out, whether
+the batch can start and what it will use. Each of the three needs its own yes, given after you put
+its facts in front of them.
 
 ## The steps
 
@@ -256,8 +263,9 @@ python3 scripts/campaign.py viewing-page BATCH_ID MEMBER_ID off
 Stay inside what was asked. The request ends with the report, and sending is a new request (see
 step 8): it is the person who opens it.
 
-Reading never needs a question. And when the person already said yes to exactly this, with the
-count in their own words ("start the batch for these twelve"), that is the yes: do not ask twice.
+Reading never needs a question. One answer can cover two steps when the person saw the facts of
+both: after you showed the matching and said what starting would use, "add them and start the
+batch" is the yes for both. An instruction given before they saw anything never is.
 
 ## What the API cannot do
 
