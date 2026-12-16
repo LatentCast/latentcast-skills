@@ -4,7 +4,7 @@
 Standard library only. The API key is read from the environment and is never printed, written
 or put in an error message.
 
-    export LATENTCAST_API_KEY=...            # made in the app: Settings -> Developers
+    export LATENTCAST_API_KEY=...            # made in the app: Manage org -> Developers
     python3 campaign.py check-key
     python3 campaign.py campaigns [--name TEXT]
     python3 campaign.py campaign CAMPAIGN_ID
@@ -77,8 +77,8 @@ def api_key() -> str:
     key = os.environ.get("LATENTCAST_API_KEY", "").strip()
     if not key:
         raise Setup(
-            "LATENTCAST_API_KEY is not set. Make a key in the app under Settings -> Developers and "
-            "export it in the shell; do not paste it into a conversation.")
+            "LATENTCAST_API_KEY is not set. Make a key in the app under Manage org -> Developers "
+            "and export it in the shell; do not paste it into a conversation.")
     return key
 
 
@@ -147,7 +147,8 @@ def check_key(_args) -> None:
     show({**me, "canWrite": "write" in scopes,
           "note": "This key can read and write." if "write" in scopes else
           "This key can only read: no recipients, batches or approvals. Planning a batch counts "
-          "as a write too. A Read and write key is made in the app under Settings -> Developers."})
+          "as a write too. A Read and write key is made in the app under Manage org -> "
+          "Developers."})
 
 
 def campaigns(args) -> None:

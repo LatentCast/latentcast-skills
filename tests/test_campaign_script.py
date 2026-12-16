@@ -150,7 +150,7 @@ def test_a_read_key_is_named_as_one(api):
 def test_no_key_stops_before_any_call(api):
     done = run(api, "check-key", env={"LATENTCAST_API_KEY": ""})
     assert done.returncode == 2
-    assert "LATENTCAST_API_KEY" in done.stderr and "Settings" in done.stderr
+    assert "LATENTCAST_API_KEY" in done.stderr and "Manage org" in done.stderr
     assert api.calls == []
 
 

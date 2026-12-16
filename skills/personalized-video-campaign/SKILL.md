@@ -24,7 +24,7 @@ through the API. So the two rules that matter most: show before you add, and ask
 ## What you need
 
 - **A LatentCast API key** in the environment variable `LATENTCAST_API_KEY`, with **Read and
-  write** access. It is made in the app under Settings → Developers.
+  write** access. It is made in the app under Manage org → Developers (organization admins).
 - **A campaign that takes batches**, set up and active in the app.
 - **The recipients**, in any form: a file, a table, a paste.
 - **Python 3.10 or later** and a shell that can reach the internet. No package to install.

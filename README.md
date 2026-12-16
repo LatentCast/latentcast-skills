@@ -126,7 +126,7 @@ review gate it shows you every narrative before a video is made; at the end it r
 person's viewing page, preview images and message texts.
 
 ```bash
-export LATENTCAST_API_KEY=...   # made in the app: Settings -> Developers, Read and write
+export LATENTCAST_API_KEY=...   # made in the app: Manage org -> Developers, Read and write
 ```
 
 Then ask in your own words: "send follow-up videos to the people in recipients.csv on the campaign
