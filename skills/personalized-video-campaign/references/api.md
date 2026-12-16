@@ -45,6 +45,9 @@ state means. Use the script for the calls themselves.
   `opening`, `context`, `closing`. A piece with `personalized: false` is the story's own text,
   the same for everyone. `edited: true` marks a piece that was corrected.
 
+A narrative's `state` says whether there is text to read: `ready` (written), `generating` (being
+written, read again shortly) or `not_generated` (nothing was written for this recipient).
+
 ## The campaign
 
 | Field | Values |

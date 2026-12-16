@@ -66,6 +66,18 @@ person, `requestId` is what support asks for.
 | `NO_CREDITS` | No credits left. The call did nothing | Stop and tell the person |
 | `RATE_LIMITED`, `SERVICE_UNAVAILABLE` | Too many calls, or a short hiccup | The script waits and retries by itself; if it still fails, wait a minute |
 
+The script builds every request itself, so these should not come up. If one does, give the
+person the `detail` and the `requestId` and stop; do not try the call another way.
+
+| `code` | Meaning |
+|---|---|
+| `INVALID_REQUEST` | An id is not a valid id, or the body could not be read |
+| `METHOD_NOT_ALLOWED`, `NOT_ACCEPTABLE`, `UNSUPPORTED_MEDIA_TYPE` | The request was shaped wrongly |
+| `KEY_NOT_ALLOWED` | The key was sent to an address outside the API: check `LATENTCAST_API_URL` |
+| `FORBIDDEN` | The key is valid and may not do this |
+| `CONFLICT` | The thing is in a state that does not allow the call; `detail` says which. Read it again |
+| `INTERNAL_ERROR` | Something failed on LatentCast's side. Support can find it by the `requestId` |
+
 **A write with no answer may still have arrived.** When the script says there was no answer to
 `add-recipients`, `create-batch`, `start` or `approve`, read the state before sending it again:
 `waiting` shows whether the recipients are there, `batches` whether the batch exists, `results`
