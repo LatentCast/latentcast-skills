@@ -1,0 +1,14 @@
+{
+  "name": "latentcast-skills",
+  "owner": { "name": "LatentCast" },
+  "description": "Skills for personalized video campaigns with LatentCast.",
+  "plugins": [
+    {
+      "name": "latentcast",
+      "source": "./",
+      "description": "Personalized video campaigns: find and research contacts, build the Personalization Canvas, and run a campaign through the LatentCast API.",
+      "category": "marketing",
+      "tags": ["personalized video", "video outreach", "sales outreach", "video campaign"]
+    }
+  ]
+}

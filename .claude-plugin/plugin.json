@@ -1,0 +1,10 @@
+{
+  "name": "latentcast",
+  "description": "Build and run personalized video campaigns with LatentCast: find and research contacts, build the Personalization Canvas, and run a campaign through the API.",
+  "version": "0.2.0",
+  "author": { "name": "LatentCast", "url": "https://www.latentcast.com" },
+  "homepage": "https://www.latentcast.com/docs",
+  "repository": "https://github.com/LatentCast/latentcast-skills",
+  "license": "MIT",
+  "keywords": ["personalized video", "video outreach", "sales outreach", "video campaign", "prospecting"]
+}

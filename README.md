@@ -1,8 +1,9 @@
 # latentcast-skills
 
-Agent skills for building personalized video campaigns. Research the right people at a list of
-companies, then turn that research into a Personalization Canvas the
-[LatentCast](https://latentcast.com) platform can render video from.
+Agent skills for building and running personalized video campaigns. Research the right people at
+a list of companies, turn that research into a Personalization Canvas the
+[LatentCast](https://latentcast.com) platform can render video from, and run the campaign through
+the platform's API.
 
 You declare who you are and what you sell. Nothing here assumes you sell what we sell.
 
@@ -11,8 +12,9 @@ You declare who you are and what you sell. Nothing here assumes you sell what we
 | [`find-contacts`](skills/find-contacts/) | A segment, or a list of companies | Companies sourced from real registers, scored on fit and campaign relevance, routed, then the right people at each backed by a page you can open |
 | [`enrich-contacts`](skills/enrich-contacts/) | Contacts | Dated, sourced signals, each with an opening angle, plus each company's stated direction and its stack, sourced separately because the canvas needs both. Optionally the personalization copy for your email sequence |
 | [`build-personalization-canvas`](skills/build-personalization-canvas/) | All of it | A Personalization Canvas `.xlsx`, ready to render video from |
+| [`personalized-video-campaign`](skills/personalized-video-campaign/) | A campaign in LatentCast and a list of people | A personal video and viewing page per person, made through the API, with the narratives reviewed and every result reported |
 
-Three stages, and **the review happens between them**. Sourcing is cheap and finding people is
+The first three are stages of one pipeline, and **the review happens between them**. Sourcing is cheap and finding people is
 not; finding people is cheap and writing copy is not. Each boundary is where you cut the list.
 
 ## Which one do I need
@@ -24,7 +26,8 @@ Just a segment in mind?    -> all three, in order
 A list of companies?       -> find-contacts step 2, then enrich, then canvas
 A list of people already?  -> enrich-contacts, then canvas
 People and signals?        -> build-personalization-canvas
-A canvas already?          -> you are done here. Render it in the platform.
+A canvas already?          -> render it in the platform, or
+A campaign and a list?     -> personalized-video-campaign runs it through the API
 ```
 
 **You do not need to write a config first.** Ask for what you want in your own words. The skill
@@ -49,7 +52,7 @@ from your CRM or a verified-email provider.
 ## What is an agent skill
 
 A folder holding a `SKILL.md` and its supporting files. Your coding agent reads the description,
-decides the skill is relevant, and follows it. All three here are written as plain instructions
+decides the skill is relevant, and follows it. All of them here are written as plain instructions
 so they work in Claude Code, Codex, Cursor and anything else that supports the format. Two also
 ship an optional Claude Code workflow that runs the same steps concurrently.
 
@@ -58,7 +61,7 @@ ecosystem.
 
 ## Install
 
-All three:
+All of them:
 
 ```bash
 npx skills add LatentCast/latentcast-skills
@@ -72,6 +75,14 @@ npx skills add https://github.com/LatentCast/latentcast-skills/tree/main/skills/
 
 Or copy the folder from `skills/` into your agent's skills directory by hand.
 
+In Claude Code the repository is also a plugin marketplace, with one plugin that holds every
+skill:
+
+```
+/plugin marketplace add LatentCast/latentcast-skills
+/plugin install latentcast@latentcast-skills
+```
+
 ## Prerequisites
 
 | For | You need |
@@ -79,6 +90,7 @@ Or copy the folder from `skills/` into your agent's skills directory by hand.
 | `find-contacts` | An agent that can search the web and fetch pages. A research-grade search index improves yield a lot but is not required. |
 | `enrich-contacts` | The same. Plus a `sequence` block in your profile if you want the copy. |
 | `build-personalization-canvas` | Python 3.10+ and `openpyxl>=3.1,<4`. No API key, no account. |
+| `personalized-video-campaign` | A LatentCast account with a campaign set up, an API key in `LATENTCAST_API_KEY`, Python 3.10+. Nothing to install. |
 | Any of them, optionally | `python3` for the helper scripts. Standard library only, nothing to install. |
 
 ## Quick start
@@ -106,9 +118,34 @@ python scripts/build_canvas.py assets/rows.example.json canvas.xlsx \
   --toggles "P=OFF,Q=OFF,R=OFF,S=OFF,U=OFF,N=Deduct from Context"
 ```
 
+## Run a campaign through the API
+
+`personalized-video-campaign` is the one skill here that talks to the platform. It adds your
+recipients to a campaign, makes a batch with exactly those, and starts it; when the campaign has a
+review gate it shows you every narrative before a video is made; at the end it reports each
+person's viewing page, preview images and message texts.
+
+```bash
+export LATENTCAST_API_KEY=...   # made in the app: Manage org -> Developers, Read and write
+```
+
+Then ask in your own words: "send follow-up videos to the people in recipients.csv on the campaign
+Winter follow-up". The key stays in your shell; the skill never asks for it in the conversation.
+
+**It asks before anything that cannot be taken back.** Adding recipients, starting a batch and
+approving narratives each need your yes, and the script behind the skill refuses those three
+without its switch. A started batch uses your organization's credits.
+
+The script also works by hand, one command per step:
+
+```bash
+python3 skills/personalized-video-campaign/scripts/campaign.py check-key
+python3 skills/personalized-video-campaign/scripts/campaign.py campaigns
+```
+
 ## Configure
 
-All three read one file describing you: what you sell, how you sound, who you are looking for,
+The three pipeline skills read one file describing you: what you sell, how you sound, who you are looking for,
 how companies are scored, and who is on camera. Start from [`examples/outreach-profile.yaml`](examples/outreach-profile.yaml).
 
 Save your real one in **your own project**, not in the installed skill directory:
