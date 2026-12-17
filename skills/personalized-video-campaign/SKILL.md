@@ -42,11 +42,12 @@ the person exactly what to run and what to look for.
 Every step is one command of [`scripts/campaign.py`](scripts/campaign.py). Use it for every call;
 do not write your own requests. The path is relative to this skill's own folder: run it from
 there, or with the folder's full path in front. It reads the key from the environment, answers in JSON, and
-refuses to do the three things that cannot be taken back unless you pass the switch for it:
+refuses to do the four things that cannot be taken back unless you pass the switch for it:
 
 | Command | Without the switch | With it |
 |---|---|---|
 | `add-recipients … --send` | Checks the rows, sends nothing | Adds the recipients |
+| `invite … --send` | Says who would be asked, asks nobody | Asks presenters for consent |
 | `start … --yes` | Runs the start check, says what would start | Starts production |
 | `approve … --yes` | Says what would be released | Releases production |
 
@@ -57,7 +58,7 @@ showed what it would do.
 
 **The request itself is not the yes.** "Send videos to the people in this file" tells you what
 they want. It was said before they saw how their columns were matched, what is left out, whether
-the batch can start and what it will use. Each of the three needs its own yes, given after you put
+the batch can start and what it will use. Each of the four needs its own yes, given after you put
 its facts in front of them.
 
 ## The steps
@@ -89,12 +90,24 @@ campaign and tell the person three things before you go on:
   `personalized_stories` or `proxy_videos` the batch stops earlier and a colleague finishes it in
   the app: say so now, not at the end.
 
-### 3. Match the recipients to the campaign's fields
+### 3. Read the story, then match the recipients to the campaign's fields
 
-The campaign's `fields` say what a recipient can carry: each has a `key`, a `label` and a
-`requirement`. Match the person's columns to them and write the recipients to a JSON file, one
-object per recipient with the field keys. How to match, and what each field does in the video, is
-in [`references/recipients.md`](references/recipients.md).
+```bash
+python3 scripts/campaign.py story CAMPAIGN_ID
+```
+
+**Read the story before you write a single value.** It is what every video says, scene by scene.
+A scene marked `opening` or `closing` is rewritten for each recipient from their values; a scene
+without a mark is spoken as shown, to everyone; `addsContextScene` means the campaign adds one
+scene about the recipient's company. `fieldsSpokenIn` lists, per part, the fields that are spoken
+there. A value is spoken as a fact, in the presenter's voice, inside this story: it has to fit
+what the scenes around it say.
+
+The campaign's `fields` say what a recipient can carry: each has a `key`, a `label`, a
+`requirement` and `usedIn`. Match the person's columns to them and write the recipients to a JSON
+file, one object per recipient with the field keys. How to match, how to read `requirement` and
+`usedIn`, and what makes a value fit the story is in
+[`references/recipients.md`](references/recipients.md).
 
 ```bash
 python3 scripts/campaign.py add-recipients CAMPAIGN_ID recipients.json
@@ -106,6 +119,9 @@ added:**
 - which of their columns went to which field, and any column you left out;
 - every `required` field that is empty: that recipient would not be produced;
 - every `expected` field that is empty: that part of the video is left out for that recipient;
+- every line of `warnings`: a value that would sound wrong when spoken, with your proposal;
+- any value that does not fit the story you read, and why;
+- `presenters`: who presents these recipients, and who of them cannot present yet (step 5);
 - how many recipients, and one of them in full so they can see what the campaign receives.
 
 Ask whether to add them. **A recipient cannot be changed or removed through the API afterwards,**
@@ -128,7 +144,39 @@ The batch is a draft now. Nothing is produced yet.
 invent new ids to get past it: `python3 scripts/campaign.py waiting CAMPAIGN_ID` shows the rows
 that wait for a batch, and the person decides whether those are theirs.
 
-### 5. Ask, then start
+### 5. Presenters who cannot present yet
+
+The presenter is the person who speaks in a recipient's video, and nobody's face and voice are
+used without their own consent. `add-recipients --send` answers `presentersNotReady`: the
+presenters of these recipients who cannot present now, each with a `reason` and an `inviteState`.
+When it is empty, go on to step 6.
+
+```bash
+python3 scripts/campaign.py presenters CAMPAIGN_ID
+python3 scripts/campaign.py invite CAMPAIGN_ID presenter@their-company.example
+```
+
+Tell the person who cannot present and why. A presenter whose `inviteState` is `not_invited` and
+whose reason is `consent_missing` was never asked: `invite` asks them. Without `--send` it says
+who would be asked and asks nobody. **Ask the person first, by name of the presenter:** the invite
+opens a consent request in that presenter's LatentCast account, and someone who has no account
+gets one and an invitation by e-mail, in the organization's name. An organization's keys can ask
+at most 20 new presenters a day.
+
+```bash
+python3 scripts/campaign.py invite CAMPAIGN_ID presenter@their-company.example --send
+```
+
+Report the `outcome` per address in the API's words (they are explained in
+[`references/when-it-stops.md`](references/when-it-stops.md)). Then **stop and say what happens
+next: consent is the presenter's own act and can take days.** Do not wait in a loop. When the
+person comes back, `presenters` shows whether `canPresent` is true; only then start the batch.
+You can make the batch in the meantime, it stays a draft.
+
+Every other reason (no finished avatar or voice, a voice that lacks the language, a rejection in
+review) is put right in the app by the presenter or a colleague; the invite does not help there.
+
+### 6. Ask, then start
 
 ```bash
 python3 scripts/campaign.py start BATCH_ID
@@ -151,7 +199,7 @@ Only after their yes:
 python3 scripts/campaign.py start BATCH_ID --yes
 ```
 
-### 6. Wait
+### 7. Wait
 
 ```bash
 python3 scripts/campaign.py wait BATCH_ID
@@ -163,14 +211,14 @@ is running and what you are waiting for. The command ends when the batch rests:
 
 | It ends with | Meaning | You |
 |---|---|---|
-| `awaiting_review` | The narratives are written and wait for approval | Step 7 |
-| `completed` | Every recipient is done | Step 8 |
-| `completed_with_failures` | Done, some recipients failed | Step 8, failures first |
+| `awaiting_review` | The narratives are written and wait for approval | Step 8 |
+| `completed` | Every recipient is done | Step 9 |
+| `completed_with_failures` | Done, some recipients failed | Step 9, failures first |
 | `holdingForCredits` | The credits do not cover the next step | Say so; it goes on when credits are added in the app |
 | `paused`, `stopped`, `blocked` | A person did this in the app | Say so; it is theirs to undo |
 | exit code 3 | Still running after the time given | Run `wait` again |
 
-### 7. Review the narratives, when the campaign asks
+### 8. Review the narratives, when the campaign asks
 
 ```bash
 python3 scripts/campaign.py narratives BATCH_ID
@@ -184,6 +232,7 @@ will speak.
 Then compare each narrative with what the person gave you for that recipient and name:
 
 - anything stated that is not in their data;
+- a personal piece that no longer fits the scenes after it (you read them in step 3);
 - a fact that shifted in the writing (a test that became a pilot, a place that became an event);
 - a name or company that reads wrong, and anything odd in spelling or spacing.
 
@@ -203,7 +252,7 @@ python3 scripts/campaign.py approve BATCH_ID --yes
 python3 scripts/campaign.py wait BATCH_ID
 ```
 
-### 8. Report what was made
+### 9. Report what was made
 
 ```bash
 python3 scripts/campaign.py results BATCH_ID
@@ -253,7 +302,8 @@ python3 scripts/campaign.py viewing-page BATCH_ID MEMBER_ID off
 
 | Before | Ask with |
 |---|---|
-| Adding recipients | The matching of columns to fields, what is empty, the count |
+| Adding recipients | The matching of columns to fields, what is empty, the warnings, the count |
+| Inviting a presenter | Who is asked, that they get a consent request and possibly an e-mail |
 | Starting a batch | Count, campaign, credits, review gate or not, how far it produces |
 | Changing a narrative | The old text and the new |
 | Approving narratives | Every piece quoted, your comparison with their data |
@@ -261,7 +311,7 @@ python3 scripts/campaign.py viewing-page BATCH_ID MEMBER_ID off
 | Sending a message, when they asked for it | Each message in full, to whom, through which channel |
 
 Stay inside what was asked. The request ends with the report, and sending is a new request (see
-step 8): it is the person who opens it.
+step 9): it is the person who opens it.
 
 Reading never needs a question. One answer can cover two steps when the person saw the facts of
 both: after you showed the matching and said what starting would use, "add them and start the
@@ -274,7 +324,8 @@ Say these plainly when they come up, and point to the app, instead of looking fo
 - change or remove a recipient that was added;
 - delete a batch, or take a recipient out of a batch;
 - restart a failed recipient, or pause, stop or unblock a batch;
-- give a presenter's consent, or change the campaign, its story or its settings;
+- give a presenter's consent (it can ask for it), or finish their avatar or voice;
+- change the campaign, its story or its settings;
 - send the message to the recipient: LatentCast makes it, the person's own tools send it.
 
 ## Use the API's own words

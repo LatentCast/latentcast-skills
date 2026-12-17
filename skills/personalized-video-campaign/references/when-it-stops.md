@@ -24,10 +24,10 @@ own consent.
 
 | `reason` | Meaning | Who does what |
 |---|---|---|
-| `consent_missing` | The presenter has not given consent | **Only the presenter can.** They do it in their own LatentCast account, from the casting request they were sent; a colleague can send it again from the cast of the profile in the app |
+| `consent_missing` | The presenter has not given consent | **Only the presenter can.** They do it in their own LatentCast account, from the casting request they were sent. `presenters` says whether they were asked: with `inviteState` `not_invited`, `invite` asks them, after the person's yes; a colleague can also send the request from the cast of the profile in the app |
 | `consent_outdated` | They consented to an earlier version of their avatar or voice | The presenter confirms again, the same way |
-| `not_in_cast` | The e-mail is not in the profile's cast | A colleague invites them to the cast in the app, or the recipients name another presenter |
-| `no_cast` | The profile has no cast at all | A colleague sets up the cast in the app |
+| `not_in_cast` | The e-mail is not in the profile's cast yet | `invite` adds and asks them, after the person's yes; or the recipients name another presenter |
+| `no_cast` | The profile has no cast at all | `invite` sets it up and asks the presenters the recipients name, after the person's yes |
 | `no_presenter` | These recipients name no presenter | The presenter's e-mail was left empty when they were added: a colleague fills it in the app |
 | `avatar_or_voice_missing` | No finished avatar or voice | The presenter finishes their casting request |
 | `voice_language_missing` | Their voice does not cover the story's language | A colleague arranges a voice for that language in the app |
@@ -44,6 +44,22 @@ the choices there are:
 
 Say this before the batch is made when you can see it coming: if the recipients name more than one
 presenter, make one batch per presenter, so one cannot hold back the other.
+
+### What an invite answers
+
+`invite --send` answers one `outcome` per address, and `mailQueued` says whether an e-mail goes
+out. An organization can have these e-mails switched off; the request then waits in the
+presenter's account all the same.
+
+| `outcome` | Meaning | You |
+|---|---|---|
+| `request_opened` | The consent request waits in the presenter's account | Say so; the answer is theirs and can take days |
+| `account_invited` | They had no account: one was made and they were invited by e-mail to set it up, then to consent | Say so; this takes two steps on their side |
+| `already_asked` | They were asked before and have not answered | Do not ask again; the person can remind them |
+| `already_consented` | They gave consent already | Read `presenters`: if they still cannot present, the `reason` says why |
+| `declined` | They said no | Stop. The recipients need another presenter, chosen in the app |
+| `not_reachable` | Nobody could be told: no account and no e-mail goes out, or the account is blocked | A colleague invites them in the app |
+| `not_a_presenter` | No recipient of the campaign names this address, or the profile does not personalize the presenter | Check the address against the recipients |
 
 ## A call is refused
 
@@ -64,6 +80,7 @@ person, `requestId` is what support asks for.
 | `PRESENTER_NOT_READY` | The start was refused because of a presenter | As above. The start check would have said so: run it first |
 | `CAMPAIGN_TRIGGERED` | The campaign takes one recipient per request, not batches | Out of this skill's reach: pick a campaign whose `mode` is `batched` |
 | `NO_CREDITS` | No credits left. The call did nothing | Stop and tell the person |
+| `INVITE_LIMIT_REACHED` | The organization's keys asked as many new presenters today as a day allows (20), or this call would pass that. Nobody was asked | Stop. Tell the person: it is possible again the next day (UTC), or a colleague invites in the app now. Do not split the call to get under the limit unless they ask |
 | `RATE_LIMITED`, `SERVICE_UNAVAILABLE` | Too many calls, or a short hiccup | The script waits and retries by itself; if it still fails, wait a minute |
 
 The script builds every request itself, so these should not come up. If one does, give the

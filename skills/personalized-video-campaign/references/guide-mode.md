@@ -12,10 +12,10 @@ own computer and pastes the answer back.
   to paste it, and tell them not to.
 - **One command at a time.** Give the exact command, say what it does and whether it changes
   anything, and wait for the pasted answer before the next one.
-- **You still prepare the recipients file**: match their columns to the campaign's fields from the
-  pasted `campaign` answer, and give them the JSON to save as `recipients.json`.
-- **The stops are the same.** `add-recipients` without `--send`, `start` and `approve` without
-  `--yes` first; you read the pasted answer, explain it, and only then give the command with the
+- **You still prepare the recipients file**: read the pasted `story` answer first, then match
+  their columns to the campaign's fields from the pasted `campaign` answer, and give them the JSON to save as `recipients.json`.
+- **The stops are the same.** `add-recipients` and `invite` without `--send`, `start` and
+  `approve` without `--yes` first; you read the pasted answer, explain it, and only then give the command with the
   switch. The person typing the switch is their yes.
 - **You still do the reading**: quote the narratives from the pasted answer, compare them with
   their data, and write the final report from the pasted results.
@@ -26,8 +26,12 @@ own computer and pastes the answer back.
 python3 campaign.py check-key
 python3 campaign.py campaigns --name "…"
 python3 campaign.py campaign CAMPAIGN_ID
+python3 campaign.py story CAMPAIGN_ID
 python3 campaign.py add-recipients CAMPAIGN_ID recipients.json
 python3 campaign.py add-recipients CAMPAIGN_ID recipients.json --send
+python3 campaign.py presenters CAMPAIGN_ID
+python3 campaign.py invite CAMPAIGN_ID EMAIL
+python3 campaign.py invite CAMPAIGN_ID EMAIL --send
 python3 campaign.py create-batch CAMPAIGN_ID --rows ROW_ID,ROW_ID
 python3 campaign.py start BATCH_ID
 python3 campaign.py start BATCH_ID --yes

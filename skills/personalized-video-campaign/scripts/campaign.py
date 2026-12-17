@@ -8,6 +8,10 @@ or put in an error message.
     python3 campaign.py check-key
     python3 campaign.py campaigns [--name TEXT]
     python3 campaign.py campaign CAMPAIGN_ID
+    python3 campaign.py story CAMPAIGN_ID                    # what the video says, and which
+                                                             # fields are spoken where
+    python3 campaign.py presenters CAMPAIGN_ID               # who can present, who was asked
+    python3 campaign.py invite CAMPAIGN_ID EMAIL [EMAIL ...] [--send]
     python3 campaign.py batches CAMPAIGN_ID
     python3 campaign.py waiting CAMPAIGN_ID                  # recipients that are in no batch yet
     python3 campaign.py add-recipients CAMPAIGN_ID ROWS.json [--send]
@@ -22,10 +26,11 @@ or put in an error message.
     python3 campaign.py results BATCH_ID
     python3 campaign.py viewing-page BATCH_ID MEMBER_ID on|off
 
-Three commands spend or commit and therefore do nothing final without their switch:
+Four commands spend or commit and therefore do nothing final without their switch:
 add-recipients checks the rows and sends nothing without --send (a recipient that was added cannot
-be changed or removed through the API); start and approve start production, which uses credits,
-and only describe what would start without --yes.
+be changed or removed through the API); invite says who would be asked and asks nobody without
+--send (it opens a consent request in a person's account and can send them mail); start and
+approve start production, which uses credits, and only describe what would start without --yes.
 
 Every answer is printed as JSON on standard output. A refusal by the API is printed as the API's
 own problem JSON and the exit code is 1; a mistake in the call or the setup exits with 2; `wait`
@@ -163,6 +168,42 @@ def campaign(args) -> None:
     show(call("GET", f"/v1/campaigns/{args.campaign_id}"))
 
 
+def profile_of(campaign_id: str) -> tuple[dict, str]:
+    """The campaign and the id of the profile it produces with."""
+    target = call("GET", f"/v1/campaigns/{campaign_id}")
+    profile_id = (target.get("profile") or {}).get("id")
+    if not profile_id:
+        raise Setup("This campaign has no personalization profile yet. A colleague completes its "
+                    "setup in the app.")
+    return target, profile_id
+
+
+def spoken_fields(target: dict) -> dict:
+    """Per part of the story, the fields whose value this campaign speaks there."""
+    parts: dict = {}
+    for field in target.get("fields", []):
+        for part in field.get("usedIn") or []:
+            parts.setdefault(part, []).append(field["key"])
+    return parts
+
+
+def story(args) -> None:
+    target, profile_id = profile_of(args.campaign_id)
+    told = call("GET", f"/v1/profiles/{profile_id}/story")
+    show({"campaign": target.get("name"), **told, "fieldsSpokenIn": spoken_fields(target),
+          "note": "A scene with part 'opening' or 'closing' is rewritten for each recipient from "
+                  "the fields listed for it; a scene without a part is spoken as shown, to "
+                  "everyone. addsContextScene: the campaign adds one scene about the recipient's "
+                  "company. Every value you send is spoken as a fact inside this story, so it "
+                  "has to fit what comes before and after it."})
+
+
+def presenters(args) -> None:
+    target, profile_id = profile_of(args.campaign_id)
+    show({"campaign": target.get("name"),
+          **call("GET", f"/v1/profiles/{profile_id}/presenters")})
+
+
 def batches(args) -> None:
     show({"items": pages(f"/v1/campaigns/{args.campaign_id}/batches")})
 
@@ -191,6 +232,69 @@ def results(args) -> None:
 
 # ---- writing -------------------------------------------------------------------------------
 
+# A cell that holds one of these is no value: the video would speak it.
+PLACEHOLDERS = {"n/a", "na", "none", "null", "tbd", "todo", "unknown", "-", "--", "?", "x"}
+LEGAL_FORMS = ("b.v.", "bv", "n.v.", "nv", "gmbh", "ag", "ltd", "ltd.", "limited", "inc",
+               "inc.", "llc", "plc", "s.a.", "sa", "sarl", "s.r.l.", "srl", "ab", "as", "oy")
+LONG_FOR_ONE_FACT = 240
+
+
+def spoken_value_warnings(index: int, key: str, field: dict, value: str) -> list:
+    """What is likely to sound wrong when this value is spoken in the video."""
+    name = f"Recipient {index}: '{field.get('label', key)}' ({key})"
+    where = " and ".join(field.get("usedIn") or [])
+    found = []
+    if value.casefold() in PLACEHOLDERS:
+        found.append(f"{name} holds \"{value}\": the {where} would speak it. Leave the key out.")
+        return found
+    if "\n" in value or "\r" in value:
+        found.append(f"{name} has line breaks: it is spoken as one fact in the {where}.")
+    if len(value) > LONG_FOR_ONE_FACT:
+        found.append(f"{name} is {len(value)} characters: long for one fact spoken in the "
+                     f"{where}. Shorten it to the one fact that matters.")
+    words = value.split()
+    if key.startswith("personal_name_spoken") and len(words) > 2:
+        found.append(f"{name} reads like a full name: the presenter says it aloud, usually the "
+                     "first name only.")
+    if key.startswith("company_name_spoken") and words and words[-1].casefold() in LEGAL_FORMS:
+        found.append(f"{name} ends with a legal form (\"{words[-1]}\"): the presenter says it "
+                     "aloud.")
+    return found
+
+
+def presenter_states(profile_id: str | None, rows: list) -> list:
+    """For each presenter the rows name: whether they can present now, as the profile says."""
+    named: dict = {}
+    for row in rows:
+        email = str(row.get("repEmail") or "").strip()
+        if email:
+            named[email.casefold()] = (email, named.get(email.casefold(), (email, 0))[1] + 1)
+    if not named or not profile_id:
+        return []
+    try:
+        known = call("GET", f"/v1/profiles/{profile_id}/presenters")
+    except Refused as refused:
+        if refused.status == 404:
+            return []
+        raise
+    if not known.get("presenterPersonalized", True):
+        return []
+    by_email = {p.get("email", "").casefold(): p for p in known.get("items", [])}
+    states = []
+    for folded, (email, count) in named.items():
+        seen = by_email.get(folded)
+        if seen is None:
+            states.append({"email": email, "recipients": count, "canPresent": False,
+                           "inviteState": "not_invited",
+                           "note": "Not a presenter of this profile yet. Adding the recipients "
+                                   "names them; they then have to be asked for consent."})
+        else:
+            states.append({"email": email, "recipients": count,
+                           **{k: seen[k] for k in ("name", "canPresent", "reason", "inviteState",
+                                                   "invitedAt") if k in seen}})
+    return states
+
+
 def add_recipients(args) -> None:
     try:
         with open(args.rows_file, encoding="utf-8") as handle:
@@ -211,7 +315,7 @@ def add_recipients(args) -> None:
     if not target.get("canvasId"):
         raise Setup("This campaign has no canvas yet. A colleague completes its setup in the app.")
     fields = {f["key"]: f for f in target.get("fields", [])}
-    problems, notes = [], []
+    problems, notes, warnings = [], [], []
     ids = [str(r.get("recipientId", "")).strip() for r in rows]
     for index, row in enumerate(rows, 1):
         unknown = sorted(k for k in row if k not in fields)
@@ -219,7 +323,10 @@ def add_recipients(args) -> None:
             problems.append(
                 f"Recipient {index}: no such field on this campaign: {', '.join(unknown)}")
         for key, field in fields.items():
-            if str(row.get(key) or "").strip():
+            value = str(row.get(key) or "").strip()
+            if value:
+                if field.get("usedIn"):
+                    warnings.extend(spoken_value_warnings(index, key, field, value))
                 continue
             if field.get("requirement") == "required":
                 problems.append(
@@ -233,21 +340,65 @@ def add_recipients(args) -> None:
         problems.append("The same recipientId more than once: " + ", ".join(doubles))
 
     report = {"campaign": target.get("name"), "recipients": len(rows), "problems": problems,
-              "leftOut": notes}
+              "leftOut": notes, "warnings": warnings, "spokenIn": spoken_fields(target)}
     if problems:
         show({**report, "sent": False, "note": "Nothing was sent. Put the problems right first."})
         sys.exit(2)
     if not args.send:
-        show({**report, "sent": False,
+        states = presenter_states((target.get("profile") or {}).get("id"), rows)
+        waiting_for = [p["email"] for p in states if not p.get("canPresent")]
+        show({**report, "presenters": states, "sent": False,
               "note": "Nothing was sent. A recipient that is added cannot be changed or removed "
                       "through the API, only in the app. Show the person how their columns were "
-                      "matched and what is left out, ask, and end your turn. --send comes in a "
-                      "later turn, after their answer."})
+                      "matched, what is left out and every warning, ask, and end your turn. "
+                      "--send comes in a later turn, after their answer."
+                      + (" These presenters cannot present yet, so a batch with their recipients "
+                         "will not start until they can: " + ", ".join(waiting_for) + "."
+                         if waiting_for else "")})
         return
     added = call("POST", f"/v1/canvases/{target['canvasId']}/rows", {"rows": rows})
+    not_ready = added.get("presentersNotReady", [])
     show({**report, "sent": True, "rows": added.get("rows", []),
           "rowIds": [r["id"] for r in added.get("rows", [])],
-          "note": "Keep the rowIds: create-batch takes exactly these."})
+          "presentersNotReady": not_ready,
+          "note": "Keep the rowIds: create-batch takes exactly these."
+                  + (" Some presenters of these recipients cannot present yet. A batch with "
+                     "their recipients will not start until they can. Tell the person who, and "
+                     "why; `invite` asks the ones whose inviteState is not_invited, after the "
+                     "person's yes." if not_ready else "")})
+
+
+def invite(args) -> None:
+    """Ask presenters for consent. Without --send: who would be asked, and nothing is sent."""
+    target, profile_id = profile_of(args.campaign_id)
+    emails = list(dict.fromkeys(e.strip() for e in args.emails if e.strip()))
+    if not args.send:
+        known = call("GET", f"/v1/profiles/{profile_id}/presenters")
+        by_email = {p.get("email", "").casefold(): p for p in known.get("items", [])}
+        states = []
+        for email in emails:
+            seen = by_email.get(email.casefold())
+            if seen is None:
+                states.append({"email": email, "wouldBeAsked": False,
+                               "note": "No recipient of this campaign names this address as "
+                                       "its presenter. Add the recipients first."})
+            else:
+                states.append({"email": email,
+                               **{k: seen[k] for k in ("name", "canPresent", "reason",
+                                                       "inviteState", "invitedAt") if k in seen},
+                               "wouldBeAsked": seen.get("inviteState") == "not_invited"
+                               and not seen.get("canPresent")})
+        show({"campaign": target.get("name"), "presenters": states, "sent": False,
+              "note": "Nobody was asked. The invite opens a consent request in the presenter's "
+                      "LatentCast account; someone without an account gets one and is invited "
+                      "by e-mail, in the organization's name. An organization's keys can ask at "
+                      "most 20 new presenters a day. Tell the person who would be asked, ask, "
+                      "and end your turn. --send comes in a later turn, after their answer."})
+        return
+    answer = call("POST", f"/v1/profiles/{profile_id}/presenters/invite", {"emails": emails})
+    show({"campaign": target.get("name"), **answer, "sent": True,
+          "note": "Consent is the presenter's own act and can take days. `presenters` shows "
+                  "when they can present; start the batch after that."})
 
 
 def create_batch(args) -> None:
@@ -294,7 +445,9 @@ def start(args) -> None:
     facts = describe(batch, target, check)
     if not check.get("canStart"):
         show({**facts, "started": False,
-              "note": "The batch would not start. Explain each blocker; do not send the start."})
+              "note": "The batch would not start. Explain each blocker; do not send the start. "
+                      "`presenters` shows each presenter's state; one who was never asked for "
+                      "consent can be asked with `invite`, after the person's yes."})
         sys.exit(1)
     if not args.yes:
         gate = ("Its narratives are written first and then wait for approval; no video is made "
@@ -385,6 +538,10 @@ def parser() -> argparse.ArgumentParser:
     add("check-key", check_key)
     add("campaigns", campaigns, (("--name",), {}))
     add("campaign", campaign, campaign_id)
+    add("story", story, campaign_id)
+    add("presenters", presenters, campaign_id)
+    add("invite", invite, campaign_id, (("emails",), {"metavar": "EMAIL", "nargs": "+"}),
+        (("--send",), {"action": "store_true"}))
     add("batches", batches, campaign_id)
     add("waiting", waiting, campaign_id)
     add("add-recipients", add_recipients, campaign_id, (("rows_file",), {"metavar": "ROWS.json"}),

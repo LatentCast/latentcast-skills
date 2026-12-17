@@ -6,7 +6,7 @@ and which of them it needs, differs per campaign: always read them from
 
 ```json
 { "key": "triggering_event", "label": "Triggering Event", "group": "Personalization",
-  "requirement": "expected" }
+  "requirement": "expected", "usedIn": ["opening"] }
 ```
 
 ## What `requirement` means
@@ -22,6 +22,41 @@ e-mail address or a role costs nothing and stays with the recipient. Send only k
 has. Leave out a key that has no value, do not send an empty string or
 a placeholder such as "n/a": the campaign would speak it.
 
+## What `usedIn` means
+
+`usedIn` says where the campaign **speaks** the value, in the presenter's voice.
+
+| Value | Meaning |
+|---|---|
+| `opening` | In the story's first scene, rewritten for this recipient |
+| `closing` | In the story's last scene, rewritten for this recipient |
+| `context` | In the scene the campaign adds about the recipient's company |
+| empty | Not spoken. It can still be shown (the viewing page's welcome line and button), used for a picture, or needed to produce (the presenter's e-mail); `requirement` tells |
+
+Read it from the campaign, never from a field's `label` or `group`: those are headings of the
+sheet and can say "Scenes 1 & 3" on a campaign that only rewrites the opening.
+
+## Make every spoken value fit the story
+
+Run `python3 scripts/campaign.py story CAMPAIGN_ID` and read the whole story first. The scene
+marked `opening` is rewritten around the values with `usedIn: ["opening"]`, and the scenes
+without a mark follow it unchanged for everyone. So a value is right when:
+
+1. **It is a fact about this recipient**, in the person's data. The video states it as true.
+2. **It leads into the next scene.** If the story goes on about securing AI, a triggering event
+   about a new warehouse gives an opening the rest of the video does not pick up. Say so and let
+   the person choose another fact; do not bend the fact to fit.
+3. **It reads as it is spoken.** One sentence or less, no list, no link, no abbreviation the
+   presenter would stumble on, no line break.
+4. **It does not repeat what the story already says** in an unchanged scene.
+5. **It does not say what the closing asks.** When the last scene carries the call to action,
+   the opening does not make the same request.
+
+When a value fails one of these, show it to the person with the scene it clashes with and your
+proposal. `add-recipients` without `--send` adds its own `warnings` for the mechanical cases: a
+placeholder such as "n/a", a line break, a long text, a spoken name that looks like a full name,
+a spoken company with its legal form.
+
 ## The fields you will usually meet
 
 Keys can differ per campaign; these are the common ones.
@@ -35,7 +70,7 @@ Keys can differ per campaign; these are the common ones.
 | `relationship_context` | How the presenter and the recipient know each other | One fact |
 | `strategic_priorities`, `relevance_signals` | What the recipient works towards, and why it matters now | Used by campaigns that personalize the middle of the story |
 | `welcome_message`, `cta_message` | The line above the video on the viewing page, and the text of its button | Short. They are shown, not spoken |
-| `repEmail`, `repFirstName`, `repLastName` | The presenter: who speaks in this recipient's video | The e-mail must be a presenter in the campaign's cast, with consent. The start check tells you when it is not |
+| `repEmail`, `repFirstName`, `repLastName` | The presenter: who speaks in this recipient's video | The presenter must have given consent before a batch starts. `add-recipients` says, before and after adding, who cannot present yet; `invite` asks them (SKILL.md, step 5). The first name is spoken when `usedIn` says so |
 | `email` | The recipient's address | LatentCast sends nothing to it. It is stored with the recipient |
 
 ## How to match

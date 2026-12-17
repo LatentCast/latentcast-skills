@@ -20,11 +20,17 @@ EXAMPLE = REPO / "skills" / "personalized-video-campaign" / "assets" / "recipien
 KEY = "lc_test_this-must-never-be-printed"
 
 FIELDS = [
-    {"key": "recipientId", "label": "Recipient ID", "requirement": "required"},
-    {"key": "repEmail", "label": "Presenter Email", "requirement": "required"},
-    {"key": "triggering_event", "label": "Triggering Event", "requirement": "expected"},
-    {"key": "fullName", "label": "Full Name", "requirement": "expected"},
-    {"key": "country", "label": "Country", "requirement": "optional"},
+    {"key": "recipientId", "label": "Recipient ID", "requirement": "required", "usedIn": []},
+    {"key": "repEmail", "label": "Presenter Email", "requirement": "required", "usedIn": []},
+    {"key": "triggering_event", "label": "Triggering Event", "requirement": "expected",
+     "usedIn": ["opening"]},
+    {"key": "fullName", "label": "Full Name", "requirement": "expected",
+     "usedIn": ["opening", "closing"]},
+    {"key": "personal_name_spoken_scenes_1_3", "label": "Personal Name (spoken)",
+     "requirement": "optional", "usedIn": ["opening", "closing"]},
+    {"key": "company_name_spoken_scenes_1_3", "label": "Company Name (spoken)",
+     "requirement": "optional", "usedIn": ["opening"]},
+    {"key": "country", "label": "Country", "requirement": "optional", "usedIn": []},
 ]
 
 
@@ -41,6 +47,11 @@ class Api:
         self.unbatched = ["row-old-1", "row-old-2"]
         self.fail_once = {}             # path -> status to answer once
         self.url = ""
+        self.profile = {"id": "p1", "name": "Follow-up profile", "status": "signed_off"}
+        self.presenters = [{"email": "dana@northwind.example", "name": "Dana Vell",
+                            "canPresent": True, "inviteState": "invited",
+                            "namedByRecipient": True}]
+        self.not_ready = []             # presentersNotReady of the rows answer
 
     def answer(self, method, path, body):
         self.calls.append((method, path, body))
@@ -61,12 +72,27 @@ class Api:
         if path == "/v1/campaigns/c1":
             return 200, {"id": "c1", "name": "Follow-up, winter", "mode": self.mode,
                          "status": "active", "canvasId": "cv1", "reviewGate": self.review_gate,
-                         "producesUntil": "viewing_pages", "fields": FIELDS}
+                         "producesUntil": "viewing_pages", "fields": FIELDS,
+                         **({"profile": self.profile} if self.profile else {})}
+        if path == "/v1/profiles/p1/story":
+            return 200, {"profileId": "p1", "title": "Follow-up", "language": "en-US",
+                         "addsContextScene": False,
+                         "scenes": [{"number": 1, "narrative": "Hi.", "part": "opening"},
+                                    {"number": 2, "narrative": "What we do."},
+                                    {"number": 3, "narrative": "Bye.", "part": "closing"}]}
+        if path == "/v1/profiles/p1/presenters":
+            return 200, {"profileId": "p1", "presenterPersonalized": True, "hasCast": True,
+                         "items": self.presenters}
+        if path == "/v1/profiles/p1/presenters/invite":
+            return 200, {"profileId": "p1",
+                         "results": [{"email": e, "outcome": "request_opened",
+                                      "mailQueued": True} for e in body["emails"]]}
         if path == "/v1/canvases/cv1/rows":
             ids = [f"row-new-{n}" for n, _ in enumerate(body["rows"], 1)]
             self.unbatched += ids
             return 201, {"rows": [{"id": i, "recipientId": r["recipientId"]}
-                                  for i, r in zip(ids, body["rows"], strict=True)]}
+                                  for i, r in zip(ids, body["rows"], strict=True)],
+                         "presentersNotReady": self.not_ready}
         if path == "/v1/campaigns/c1/batches/plan":
             rows = [r for r in self.unbatched if r not in (body or {}).get("excludeRowIds", [])]
             return 200, {"basedOnBatchCount": 3, "firstBatchNumber": 4, "warnings": [],
@@ -221,6 +247,81 @@ def test_a_file_with_a_problem_is_never_sent_even_with_the_switch(api, tmp_path,
     assert done.returncode == 2
     assert any(expected in problem for problem in out(done)["problems"])
     assert writes(api) == []
+
+
+def test_the_check_says_where_each_value_is_spoken_and_what_would_sound_wrong(api, tmp_path):
+    rows = [{"recipientId": "crm-1", "repEmail": "dana@northwind.example",
+             "fullName": "Noor Castellan", "triggering_event": "n/a",
+             "personal_name_spoken_scenes_1_3": "Dr. Noor Castellan",
+             "company_name_spoken_scenes_1_3": "Norvik Logistics B.V.", "country": "n/a"}]
+    answer = out(run(api, "add-recipients", "c1", rows_file(tmp_path, rows)))
+    assert answer["spokenIn"]["closing"] == ["fullName", "personal_name_spoken_scenes_1_3"]
+    assert "triggering_event" in answer["spokenIn"]["opening"]
+    warned = " | ".join(answer["warnings"])
+    assert "triggering_event" in warned and "would speak it" in warned
+    assert "full name" in warned and "legal form" in warned
+    assert "country" not in warned, "a field the video does not speak is not judged"
+    assert answer["sent"] is False and writes(api) == []
+
+
+def test_the_check_names_the_presenters_who_cannot_present_yet(api, tmp_path):
+    api.presenters.append({"email": "lior@northwind.example", "canPresent": False,
+                           "reason": "consent_missing", "inviteState": "not_invited"})
+    rows = [{"recipientId": "crm-1", "repEmail": "Lior@northwind.example"},
+            {"recipientId": "crm-2", "repEmail": "new@northwind.example"},
+            {"recipientId": "crm-3", "repEmail": "dana@northwind.example"}]
+    answer = out(run(api, "add-recipients", "c1", rows_file(tmp_path, rows)))
+    states = {p["email"].casefold(): p for p in answer["presenters"]}
+    assert states["lior@northwind.example"]["reason"] == "consent_missing"
+    assert states["new@northwind.example"]["canPresent"] is False
+    assert states["dana@northwind.example"]["canPresent"] is True
+    assert "new@northwind.example" in answer["note"] and "dana@" not in answer["note"]
+
+
+def test_an_api_without_the_presenter_calls_still_checks_the_recipients(api, tmp_path):
+    api.profile = None
+    answer = out(run(api, "add-recipients", "c1", rows_file(tmp_path, GOOD)))
+    assert answer["presenters"] == [] and answer["problems"] == []
+
+
+def test_adding_passes_on_the_presenters_who_are_not_ready(api, tmp_path):
+    api.not_ready = [{"profileId": "p1", "profileName": "Follow-up profile",
+                      "presenters": [{"email": "dana@northwind.example", "canPresent": False,
+                                      "reason": "consent_missing",
+                                      "inviteState": "not_invited"}]}]
+    answer = out(run(api, "add-recipients", "c1", rows_file(tmp_path, GOOD), "--send"))
+    assert answer["presentersNotReady"] == api.not_ready and "invite" in answer["note"]
+
+
+def test_the_story_comes_with_the_fields_spoken_in_each_part(api):
+    answer = out(run(api, "story", "c1"))
+    assert [scene.get("part") for scene in answer["scenes"]] == ["opening", None, "closing"]
+    assert answer["fieldsSpokenIn"]["opening"][0] == "triggering_event"
+    assert writes(api) == []
+
+
+def test_invite_says_who_would_be_asked_and_asks_nobody_without_the_switch(api):
+    api.presenters.append({"email": "lior@northwind.example", "canPresent": False,
+                           "reason": "consent_missing", "inviteState": "not_invited"})
+    answer = out(run(api, "invite", "c1", "lior@northwind.example", "dana@northwind.example",
+                     "nobody@northwind.example"))
+    asked = {p["email"]: p["wouldBeAsked"] for p in answer["presenters"]}
+    assert asked == {"lior@northwind.example": True, "dana@northwind.example": False,
+                     "nobody@northwind.example": False}
+    assert answer["sent"] is False and writes(api) == []
+
+
+def test_invite_with_the_switch_asks_and_passes_on_each_outcome(api):
+    answer = out(run(api, "invite", "c1", "lior@northwind.example", "--send"))
+    assert answer["results"][0]["outcome"] == "request_opened" and answer["sent"] is True
+    assert writes(api) == [("POST", "/v1/profiles/p1/presenters/invite")]
+    assert api.calls[-1][2] == {"emails": ["lior@northwind.example"]}
+
+
+def test_a_campaign_without_a_profile_has_no_story_to_read(api):
+    api.profile = None
+    done = run(api, "story", "c1")
+    assert done.returncode == 2 and "profile" in done.stderr
 
 
 def test_a_campaign_that_takes_no_batches_is_refused(api, tmp_path):
