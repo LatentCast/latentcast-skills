@@ -17,8 +17,8 @@ own computer and pastes the answer back.
 - **The stops are the same.** `add-recipients` and `invite` without `--send`, `start` and
   `approve` without `--yes` first; you read the pasted answer, explain it, and only then give the command with the
   switch. The person typing the switch is their yes.
-- **You still do the reading**: quote the narratives from the pasted answer, compare them with
-  their data, and write the final report from the pasted results.
+- **You still do the reading**: quote the narratives from the pasted answer, check them against
+  their data for what is wrong, not for what is missing, and write the final report from the pasted results.
 
 ## The order
 
