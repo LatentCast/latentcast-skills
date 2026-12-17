@@ -171,7 +171,8 @@ python3 scripts/campaign.py invite CAMPAIGN_ID presenter@their-company.example -
 
 Report the `outcome` per address in the API's words (they are explained in
 [`references/when-it-stops.md`](references/when-it-stops.md)). Then **stop and say what happens
-next: consent is the presenter's own act and can take days.** Do not wait in a loop. When the
+next: consent is the presenter's own act and comes when they get to it: a minute for someone who
+has an avatar and a voice, longer for someone new.** Do not wait in a loop. When the
 person comes back, `presenters` shows whether `canPresent` is true; only then start the batch.
 You can make the batch in the meantime, it stays a draft.
 

@@ -53,7 +53,7 @@ presenter's account all the same.
 
 | `outcome` | Meaning | You |
 |---|---|---|
-| `request_opened` | The consent request waits in the presenter's account | Say so; the answer is theirs and can take days |
+| `request_opened` | The consent request waits in the presenter's account | Say so; they got an e-mail, and the answer is theirs: quick when they have an avatar and a voice, longer when they are new |
 | `account_invited` | They had no account: one was made and they were invited by e-mail to set it up, then to consent | Say so; this takes two steps on their side |
 | `already_asked` | They were asked before and have not answered | Do not ask again; the person can remind them |
 | `already_consented` | They gave consent already | Read `presenters`: if they still cannot present, the `reason` says why |
