@@ -72,7 +72,7 @@ platform's own statement, so it wins over this file, over the field's label and 
 similar field meant on another campaign. A field whose description says the campaign does not use
 the value today changes nothing in the video: leave it out, and say so when the person gave it.
 
-A field without a `description` is one the person's organization added to its sheet. Ask what it
+Should a field come without a `description`, do not guess from its label: ask the person what it
 is for before you fill it.
 
 What the descriptions do not say, and you add:
