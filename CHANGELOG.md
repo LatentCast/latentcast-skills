@@ -3,7 +3,17 @@
 Format per [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning per [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.3.0] — unreleased
+## [0.3.1] — unreleased
+
+### Changed
+
+- **A narrative is judged on what is wrong, not on what is missing.** The assistant reported a
+  value that the video did not speak as a loss. A narrative is written to a length and the
+  writer chooses among a recipient's values, so the review and the final report now name only a
+  statement that is not in the person's data, a fact that changed, a piece that no longer fits
+  the story, or a name that reads wrong.
+
+## [0.3.0] — 2026-12-17
 
 ### Added
 

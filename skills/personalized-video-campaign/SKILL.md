@@ -232,12 +232,19 @@ every piece in full, in the conversation,** per recipient, and mark a piece whos
 is false: it is the same for everyone. Do not summarize: the person approves the words the video
 will speak.
 
-Then compare each narrative with what the person gave you for that recipient and name:
+Then check each narrative against what the person gave you for that recipient. **You are looking
+for what is wrong, not for what is missing.** Name:
 
 - anything stated that is not in their data;
-- a personal piece that no longer fits the scenes after it (you read them in step 3);
 - a fact that shifted in the writing (a test that became a pilot, a place that became an event);
+- a personal piece that no longer fits the scenes after it (you read them in step 3);
 - a name or company that reads wrong, and anything odd in spelling or spacing.
+
+**A value that was not spoken is not a finding.** The narrative is written to a length: the
+writer chooses among the recipient's values and leaves some out, or uses part of one, and a
+recipient with many values never hears them all. That is how it is meant to work. Do not list
+what was left out, do not call it a loss, and do not propose a correction to put it back. Only
+when the person asks whether a particular value was used do you answer that.
 
 A correction replaces one piece for one recipient:
 
@@ -270,7 +277,9 @@ Per recipient, by name:
 
 - **the viewing page link**, in full;
 - **what the video says to them**: quote the personal pieces, and say which pieces are the same
-  for everyone;
+  for everyone. Report the words as they are, and add a remark only for something wrong: a
+  statement that is not in their data, or a fact that changed. A value of theirs that the
+  video does not speak is no remark (step 8);
 - **the message texts** that were made (`emailSubject` and `emailText`, `linkedinMessage`,
   `whatsappMessage`) and the preview images (`gifUrl`, `imageUrl`);
 - only what the API returned. A campaign makes message texts for the channels chosen in the app;
