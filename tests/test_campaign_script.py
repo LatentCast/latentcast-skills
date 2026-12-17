@@ -31,6 +31,7 @@ FIELDS = [
     {"key": "company_name_spoken_scenes_1_3", "label": "Company Name (spoken)",
      "requirement": "optional", "usedIn": ["opening"]},
     {"key": "country", "label": "Country", "requirement": "optional", "usedIn": []},
+    {"key": "attire_color", "label": "Attire Color", "requirement": "optional", "usedIn": []},
 ]
 
 
@@ -262,6 +263,13 @@ def test_the_check_says_where_each_value_is_spoken_and_what_would_sound_wrong(ap
     assert "full name" in warned and "legal form" in warned
     assert "country" not in warned, "a field the video does not speak is not judged"
     assert answer["sent"] is False and writes(api) == []
+
+
+def test_the_check_names_values_the_campaign_does_not_use(api, tmp_path):
+    rows = [{"recipientId": "crm-1", "repEmail": "dana@northwind.example",
+             "attire_color": "navy", "country": "NL"}]
+    answer = out(run(api, "add-recipients", "c1", rows_file(tmp_path, rows)))
+    assert len(answer["notUsed"]) == 1 and "attire_color" in answer["notUsed"][0]
 
 
 def test_the_check_names_the_presenters_who_cannot_present_yet(api, tmp_path):

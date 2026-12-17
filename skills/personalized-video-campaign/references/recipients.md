@@ -16,12 +16,18 @@ and which of them it needs, differs per campaign: always read them from
 |---|---|---|
 | `required` | The campaign cannot produce the recipient without it | The script refuses the file |
 | `expected` | The campaign is set up to use it | The video is still made, and that part is left out for this recipient. Tell the person which recipients this touches |
-| `optional` | The campaign does not use it | Nothing. Leave it out |
+| `optional` | The campaign does not use it | Nothing |
 
-Send every column the person gave that the campaign has a field for, the `optional` ones too: an
-e-mail address or a role costs nothing and stays with the recipient. Send only keys the campaign
-has. Leave out a key that has no value, do not send an empty string or
-a placeholder such as "n/a": the campaign would speak it.
+**Send what the campaign uses, and nothing else.** A value for an `optional` field does nothing
+in the video or on the page, and a recipient cannot be changed afterwards, so leave it out:
+priorities on a campaign without a company scene, a clothing colour, a language. Tell the person
+which of their columns you left out and why, in the words of the field's `description`. The one
+exception is plain facts about the recipient that are kept with them: their e-mail address, role,
+industry, country and website. `add-recipients` without `--send` names every such value under
+`notUsed`; take them out of the file before you send it.
+
+Send only keys the campaign has. Leave out a key that has no value, do not send an empty string
+or a placeholder such as "n/a": the campaign would speak it.
 
 ## What `usedIn` means
 

@@ -120,6 +120,8 @@ added:**
 - every `required` field that is empty: that recipient would not be produced;
 - every `expected` field that is empty: that part of the video is left out for that recipient;
 - every line of `warnings`: a value that would sound wrong when spoken, with your proposal;
+- every line of `notUsed`: a value the campaign does nothing with. Take it out of the file and
+  say which column you dropped and why;
 - any value that does not fit the story you read, and why;
 - `presenters`: who presents these recipients, and who of them cannot present yet (step 5);
 - how many recipients, and one of them in full so they can see what the campaign receives.

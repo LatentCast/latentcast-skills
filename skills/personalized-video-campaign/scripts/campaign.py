@@ -237,6 +237,9 @@ PLACEHOLDERS = {"n/a", "na", "none", "null", "tbd", "todo", "unknown", "-", "--"
 LEGAL_FORMS = ("b.v.", "bv", "n.v.", "nv", "gmbh", "ag", "ltd", "ltd.", "limited", "inc",
                "inc.", "llc", "plc", "s.a.", "sa", "sarl", "s.r.l.", "srl", "ab", "as", "oy")
 LONG_FOR_ONE_FACT = 240
+# Facts about the recipient that are kept with them even when the campaign does nothing with them.
+KEPT_WHEN_UNUSED = {"email", "titleRole", "industry", "country", "companyWebsite", "fullName",
+                    "company", "repFirstName", "repLastName"}
 
 
 def spoken_value_warnings(index: int, key: str, field: dict, value: str) -> list:
@@ -315,7 +318,7 @@ def add_recipients(args) -> None:
     if not target.get("canvasId"):
         raise Setup("This campaign has no canvas yet. A colleague completes its setup in the app.")
     fields = {f["key"]: f for f in target.get("fields", [])}
-    problems, notes, warnings = [], [], []
+    problems, notes, warnings, unused = [], [], [], []
     ids = [str(r.get("recipientId", "")).strip() for r in rows]
     for index, row in enumerate(rows, 1):
         unknown = sorted(k for k in row if k not in fields)
@@ -327,6 +330,9 @@ def add_recipients(args) -> None:
             if value:
                 if field.get("usedIn"):
                     warnings.extend(spoken_value_warnings(index, key, field, value))
+                elif field.get("requirement") == "optional" and key not in KEPT_WHEN_UNUSED:
+                    unused.append(f"Recipient {index}: '{field.get('label', key)}' ({key}) is "
+                                  "not used by this campaign. Leave the key out.")
                 continue
             if field.get("requirement") == "required":
                 problems.append(
@@ -340,7 +346,8 @@ def add_recipients(args) -> None:
         problems.append("The same recipientId more than once: " + ", ".join(doubles))
 
     report = {"campaign": target.get("name"), "recipients": len(rows), "problems": problems,
-              "leftOut": notes, "warnings": warnings, "spokenIn": spoken_fields(target)}
+              "leftOut": notes, "warnings": warnings, "notUsed": unused,
+              "spokenIn": spoken_fields(target)}
     if problems:
         show({**report, "sent": False, "note": "Nothing was sent. Put the problems right first."})
         sys.exit(2)

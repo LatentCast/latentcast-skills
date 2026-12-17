@@ -30,6 +30,11 @@ Versioning per [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   for every field it fills; the file's own table keeps only what the description does not say.
   It had called `cta_message` the text of the viewing page's button: it is a line shown next to
   the button, whose label is the campaign's.
+- **A value the campaign does not use is not sent.** The skill used to send every column the
+  campaign had a field for. A value for an `optional` field does nothing, and a recipient cannot
+  be changed afterwards, so it is now left out and named to the person; only plain facts about
+  the recipient (e-mail, role, industry, country, website) are still kept. `add-recipients`
+  lists such values under `notUsed`.
 - **The plugin's version is now 0.3.0.** Claude Code keeps an installed plugin on its copy until
   this number changes, so every release that changes a skill raises it.
 
