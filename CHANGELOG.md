@@ -25,6 +25,11 @@ Versioning per [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   placeholder such as "n/a", a line break, a long text, a spoken name that looks like a full name,
   a spoken company with its legal form. `references/when-it-stops.md` explains the outcomes of an
   invite and the new refusal `INVITE_LIMIT_REACHED`.
+- **What a field is for is read from the campaign.** Every field of a campaign's standard sheet
+  now comes with a `description`, and `references/recipients.md` tells the assistant to read it
+  for every field it fills; the file's own table keeps only what the description does not say.
+  It had called `cta_message` the text of the viewing page's button: it is a line shown next to
+  the button, whose label is the campaign's.
 - **The plugin's version is now 0.3.0.** Claude Code keeps an installed plugin on its copy until
   this number changes, so every release that changes a skill raises it.
 

@@ -104,7 +104,7 @@ there. A value is spoken as a fact, in the presenter's voice, inside this story:
 what the scenes around it say.
 
 The campaign's `fields` say what a recipient can carry: each has a `key`, a `label`, a
-`requirement` and `usedIn`. Match the person's columns to them and write the recipients to a JSON
+`description` of what belongs in it, a `requirement` and `usedIn`. Match the person's columns to them and write the recipients to a JSON
 file, one object per recipient with the field keys. How to match, how to read `requirement` and
 `usedIn`, and what makes a value fit the story is in
 [`references/recipients.md`](references/recipients.md).

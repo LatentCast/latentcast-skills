@@ -6,6 +6,7 @@ and which of them it needs, differs per campaign: always read them from
 
 ```json
 { "key": "triggering_event", "label": "Triggering Event", "group": "Personalization",
+  "description": "One recent fact about the recipient or their company that makes this video timely. The opening is written around it and states it as true.",
   "requirement": "expected", "usedIn": ["opening"] }
 ```
 
@@ -57,21 +58,28 @@ proposal. `add-recipients` without `--send` adds its own `warnings` for the mech
 placeholder such as "n/a", a line break, a long text, a spoken name that looks like a full name,
 a spoken company with its legal form.
 
-## The fields you will usually meet
+## What each field is for
 
-Keys can differ per campaign; these are the common ones.
+Every field of a campaign's standard sheet comes with a `description`: what belongs in it and how
+the campaign uses the value. **Read it from the campaign, for every field you fill.** It is the
+platform's own statement, so it wins over this file, over the field's label and over what a
+similar field meant on another campaign. A field whose description says the campaign does not use
+the value today changes nothing in the video: leave it out, and say so when the person gave it.
 
-| Key | What it is | Watch for |
-|---|---|---|
-| `recipientId` | The person's own id for this recipient, unique on the campaign. It comes back on every result | Use their CRM id when they have one. Never reuse an id for a second video to the same person: make a new one and say so |
-| `fullName`, `company` | Written name and company: on the viewing page and in the message texts | |
-| the spoken name, the spoken company | How the presenter says them aloud. The labels name the scenes they are spoken in | First name only, as one would say it; the company without its legal form ("Norvik", not "Norvik Logistics B.V."). When the file has no such column, propose them and show them |
-| `triggering_event` | What happened that makes this video timely | One fact, in a sentence. The narrative is written from it |
-| `relationship_context` | How the presenter and the recipient know each other | One fact |
-| `strategic_priorities`, `relevance_signals` | What the recipient works towards, and why it matters now | Used by campaigns that personalize the middle of the story |
-| `welcome_message`, `cta_message` | The line above the video on the viewing page, and the text of its button | Short. They are shown, not spoken |
-| `repEmail`, `repFirstName`, `repLastName` | The presenter: who speaks in this recipient's video | The presenter must have given consent before a batch starts. `add-recipients` says, before and after adding, who cannot present yet; `invite` asks them (SKILL.md, step 5). The first name is spoken when `usedIn` says so |
-| `email` | The recipient's address | LatentCast sends nothing to it. It is stored with the recipient |
+A field without a `description` is one the person's organization added to its sheet. Ask what it
+is for before you fill it.
+
+What the descriptions do not say, and you add:
+
+| Field | Watch for |
+|---|---|
+| `recipientId` | Use the person's CRM id when they have one. Never reuse an id for a second video to the same person: make a new one and say so |
+| the spoken name, the spoken company | When the file has no such column, propose them from the full name and the company, and show them |
+| `triggering_event`, `relationship_context` | One fact each, in a sentence. The relationship is said by the presenter about themselves: with more than one presenter, check it is true for the presenter of that recipient |
+| `welcome_message`, `cta_message` | Short. They are shown on the viewing page, not spoken. The button and its label are the campaign's; `cta_message` is a line next to it |
+| the image fields | The value is the name of an image in the campaign's library, not a file or a link. Only send a name the person gave you |
+| `repEmail`, `repFirstName`, `repLastName` | The presenter must have given consent before a batch starts. `add-recipients` says, before and after adding, who cannot present yet; `invite` asks them (SKILL.md, step 5) |
+| `email` | LatentCast sends nothing to it. It is stored with the recipient |
 
 ## How to match
 

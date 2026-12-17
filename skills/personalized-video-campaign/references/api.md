@@ -63,10 +63,11 @@ written, read again shortly) or `not_generated` (nothing was written for this re
 | `status` | `active` starts batches. Anything else is finished in the app first |
 | `reviewGate` | `true`: a batch stops at `awaiting_review` once its narratives are written |
 | `producesUntil` | `personalized_stories`: a story per recipient and nothing more. `proxy_videos`: the presenter's clips too. `viewing_pages`: the video is rendered and published and its viewing page goes live. Only with `viewing_pages` does a recipient end `ready` with a link |
-| `fields` | What a recipient can carry: `key`, `label`, `group`, `requirement`, `usedIn` |
+| `fields` | What a recipient can carry: `key`, `label`, `group`, `description`, `requirement`, `usedIn` |
 | `profile` | The profile the campaign produces with: `id`, `name`, `status` |
 
-`usedIn` says where the campaign speaks a field's value: `opening` (the story's first scene),
+`description` says what the field is for and how the campaign uses its value; a field the
+campaign does not read today says so. `usedIn` says where the campaign speaks a field's value: `opening` (the story's first scene),
 `closing` (its last), `context` (the scene the campaign adds), or an empty list when the spoken
 text does not read the field. It comes from the campaign's settings. A field's `label` and `group`
 are headings from the sheet and can name scenes the campaign does not use: trust `usedIn`.
