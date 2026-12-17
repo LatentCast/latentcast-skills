@@ -3,7 +3,42 @@
 Format per [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning per [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.2.0] — unreleased
+## [0.3.0] — unreleased
+
+### Added
+
+- **`personalized-video-campaign` reads the story and asks presenters for consent.** Three new
+  commands of `scripts/campaign.py`: `story` (what every video says, scene by scene, and which
+  fields are spoken in which part), `presenters` (who can present, and who was asked) and `invite`
+  (opens the consent request for a presenter). `invite` asks nobody without `--send`: it reaches
+  into another person's account and can send them mail, so it is the fourth step that needs the
+  person's yes. Adding recipients now says, before and after, which of their presenters cannot
+  present yet. A first run on a live campaign had ended at a batch that could not start, with no
+  way to ask the presenter.
+
+### Changed
+
+- **Values are matched to where the campaign speaks them, not to a column's heading.** Each field
+  of a campaign now carries `usedIn` (`opening`, `context`, `closing`, or nothing), and the skill
+  reads the story before it writes a value, so a fact fits the scenes around it.
+  `add-recipients` without `--send` warns about a value that would sound wrong when spoken: a
+  placeholder such as "n/a", a line break, a long text, a spoken name that looks like a full name,
+  a spoken company with its legal form. `references/when-it-stops.md` explains the outcomes of an
+  invite and the new refusal `INVITE_LIMIT_REACHED`.
+- **What a field is for is read from the campaign.** Every field of a campaign's standard sheet
+  now comes with a `description`, and `references/recipients.md` tells the assistant to read it
+  for every field it fills; the file's own table keeps only what the description does not say.
+  It had called `cta_message` the text of the viewing page's button: it is a line shown next to
+  the button, whose label is the campaign's.
+- **A value the campaign does not use is not sent.** The skill used to send every column the
+  campaign had a field for. A value for an `optional` field does nothing, and a recipient cannot
+  be changed afterwards, so it is now left out and named to the person; only plain facts about
+  the recipient (e-mail, role, industry, country, website) are still kept. `add-recipients`
+  lists such values under `notUsed`.
+- **The plugin's version is now 0.3.0.** Claude Code keeps an installed plugin on its copy until
+  this number changes, so every release that changes a skill raises it.
+
+## [0.2.0]
 
 ### Changed
 
