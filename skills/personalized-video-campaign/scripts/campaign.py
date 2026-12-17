@@ -404,8 +404,8 @@ def invite(args) -> None:
         return
     answer = call("POST", f"/v1/profiles/{profile_id}/presenters/invite", {"emails": emails})
     show({"campaign": target.get("name"), **answer, "sent": True,
-          "note": "Consent is the presenter's own act and comes when they get to it. `presenters` shows "
-                  "when they can present; start the batch after that."})
+          "note": "Consent is the presenter's own act and comes when they get to it. "
+                  "`presenters` shows when they can present; start the batch after that."})
 
 
 def create_batch(args) -> None:
