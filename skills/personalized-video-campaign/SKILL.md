@@ -275,7 +275,9 @@ their name.
 
 Per recipient, by name:
 
-- **the viewing page link**, in full;
+- **the viewing page link**, in full. A `waiting` recipient has its link already, but the page
+  shows no video until a colleague continues the batch in the app; the link stays the same. Say
+  so, and report that link as not ready to send yet;
 - **what the video says to them**: quote the personal pieces, and say which pieces are the same
   for everyone. Report the words as they are, and add a remark only for something wrong: a
   statement that is not in their data, or a fact that changed. A value of theirs that the
